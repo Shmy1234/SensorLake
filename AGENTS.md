@@ -1,7 +1,7 @@
 <!-- factory-template: v1 -->
 # SensorLake
 
-Decode-aware multimodal robotics data infrastructure. Status: planning. Context: `docs/context.md`. Spec: not written yet (next: `factory-interview`, then `to-spec`). Decisions: `docs/adr/`.
+Decode-aware multimodal robotics data infrastructure. Status: planning. Context: `docs/context.md`. Spec: `docs/spec.md`. Architecture: `docs/architecture.md`. Decisions: `docs/adr/`.
 
 ## Start of every session
 1. Read `PROGRESS.md` and run `git log -10 --oneline`.
@@ -17,11 +17,12 @@ Decode-aware multimodal robotics data infrastructure. Status: planning. Context:
 
 ## Layout
 - `docs/adr/`: decisions. `scripts/`: guard and protected paths (protected).
-- The code layout is decided by the approved spec and recorded here in the same PR.
+- `acceptance/`: human-owned tests, pending while a file keeps `pytestmark`.
+- `crates/`: Rust workspace (`sensorlake-core`, `-store`, `-gen`, `-cli`, later `-py`).
 
 ## Boundaries
-- Planning stage: no implementation code until the spec and its acceptance tests are approved.
-- Architecture boundaries are added here together with the approved spec.
+- Build only what an approved spec milestone covers; now Milestone 1.
+- Dependencies point one way: cli to store and gen, store to core. Core does no I/O; gen shares no code with the query path.
 
 ## Rules
 - Follow `docs/engineering/index.md`: SOLID, one-way dependencies, size limits, language standards.
