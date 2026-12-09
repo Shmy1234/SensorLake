@@ -14,7 +14,6 @@ sensorlake-core.workspace = true
 sensorlake-store.workspace = true
 sensorlake-gen.workspace = true
 clap.workspace = true
-anyhow.workspace = true
 serde_json.workspace = true
 
 [lints]
