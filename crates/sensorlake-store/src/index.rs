@@ -11,7 +11,7 @@ pub fn sidecar_path(recording: &Path) -> PathBuf {
     with_suffix(recording, ".slidx")
 }
 
-fn topic_skeletons(summary: &RecordingSummary) -> Result<Vec<TopicIndex>, StoreError> {
+pub(crate) fn topic_skeletons(summary: &RecordingSummary) -> Result<Vec<TopicIndex>, StoreError> {
     let mut topics: Vec<TopicIndex> = Vec::new();
     for channel in &summary.channels {
         match topics.iter_mut().find(|topic| topic.name == channel.topic) {

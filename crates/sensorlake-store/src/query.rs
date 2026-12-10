@@ -9,7 +9,7 @@ use sensorlake_core::report::{IoReport, Report, needed_samples, summarize};
 
 use crate::arrow_out::{NamedColumn, build_batch};
 use crate::error::StoreError;
-use crate::fetch::{Fetched, fetch};
+use crate::fetch::{Fetched, TopicPayloads, fetch};
 use crate::index::sidecar_path;
 use crate::recording::Recording;
 use crate::sidecar::Sidecar;
@@ -71,22 +71,22 @@ fn plan_topics<'a>(query: &'a Query, sidecar: &Sidecar, rows: &[i64]) -> Vec<Pla
         .collect()
 }
 
-fn resolve(
-    planned: &Planned<'_>,
-    sidecar: &Sidecar,
+pub(crate) fn resolve(
+    request: &TopicRequest,
+    picks: &[Pick],
+    log_ns: &[i64],
     rows: &[i64],
-    fetched: &Fetched,
+    payloads: &TopicPayloads,
 ) -> Result<Column, StoreError> {
-    let log_ns = &sidecar.topics[planned.topic_at].log_ns;
-    Ok(match planned.request.method {
-        Method::Nearest => nearest_column(&planned.picks, log_ns),
+    Ok(match request.method {
+        Method::Nearest => nearest_column(picks, log_ns),
         Method::Linear => {
             let input = LinearInput {
                 log_ns,
-                offset_ns: planned.request.offset_ns,
+                offset_ns: request.offset_ns,
                 rows,
             };
-            linear_column(&planned.picks, &input, &fetched.payloads[planned.topic_at])?
+            linear_column(picks, &input, payloads)?
         }
     })
 }
@@ -120,7 +120,11 @@ pub fn run(recording_path: &Path, query: &Query) -> Result<QueryOutput, StoreErr
     let fetched = fetch(&mut recording, &sidecar, &needed)?;
     let columns = planned
         .iter()
-        .map(|topic| resolve(topic, &sidecar, &rows, &fetched))
+        .map(|topic| {
+            let log_ns = &sidecar.topics[topic.topic_at].log_ns;
+            let payloads = &fetched.payloads[topic.topic_at];
+            resolve(topic.request, &topic.picks, log_ns, &rows, payloads)
+        })
         .collect::<Result<Vec<_>, _>>()?;
     let named: Vec<NamedColumn<'_>> = planned
         .iter()

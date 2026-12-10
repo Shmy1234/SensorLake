@@ -5,7 +5,9 @@ pub mod error;
 mod fetch;
 mod files;
 pub mod index;
+pub mod naive;
 pub mod query;
+pub mod read_back;
 pub mod recording;
 pub mod sidecar;
 #[cfg(test)]
