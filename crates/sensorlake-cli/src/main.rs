@@ -1,4 +1,9 @@
+mod alignment;
+mod bench;
 mod commands;
+mod inspect;
+mod stats;
+mod workload;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -40,6 +45,27 @@ enum Command {
         #[arg(long)]
         report: PathBuf,
     },
+    Inspect {
+        recording: PathBuf,
+        #[arg(long)]
+        truth: Option<PathBuf>,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    Bench {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 60)]
+        duration_s: u64,
+        #[arg(long, default_value_t = 30)]
+        repeats: u32,
+        #[arg(long, default_value_t = 5)]
+        positions: u32,
+        #[arg(long)]
+        work_dir: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
 }
 
 fn main() -> ExitCode {
@@ -58,6 +84,27 @@ fn main() -> ExitCode {
             out,
             report,
         } => commands::query(&recording, &spec, &out, &report),
+        Command::Inspect {
+            recording,
+            truth,
+            out,
+        } => inspect::inspect(&recording, truth.as_deref(), &out),
+        Command::Bench {
+            seed,
+            duration_s,
+            repeats,
+            positions,
+            work_dir,
+            out,
+        } => {
+            let config = bench::BenchConfig {
+                seed,
+                duration_s,
+                repeats,
+                positions,
+            };
+            bench::bench(&config, &work_dir, &out)
+        }
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,

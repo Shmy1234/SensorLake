@@ -16,7 +16,7 @@ pub struct Failure {
 }
 
 impl Failure {
-    fn new(code: u8, message: impl std::fmt::Display) -> Self {
+    pub fn new(code: u8, message: impl std::fmt::Display) -> Self {
         Self {
             code,
             message: message.to_string(),

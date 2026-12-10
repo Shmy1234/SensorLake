@@ -20,7 +20,7 @@ pub struct QueryOutput {
     pub report: Report,
 }
 
-fn load_sidecar(recording: &Path) -> Result<(Sidecar, u64), StoreError> {
+pub fn load_sidecar(recording: &Path) -> Result<(Sidecar, u64), StoreError> {
     let path = sidecar_path(recording);
     let bytes = match std::fs::read(&path) {
         Ok(bytes) => bytes,
