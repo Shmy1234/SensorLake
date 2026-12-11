@@ -8,7 +8,7 @@ Finish-and-polish showcase on the existing `agent/v1-finish` branch (2026-12-10)
 - Completed the pre-existing untracked React/Vite/TypeScript viewer scaffold without adding dependencies.
 - Added recording timelines, query controls, estimated coverage/reuse/chunk decompression, exact query-spec export and shareable settings.
 - Added measured benchmark comparisons, quartiles, output equality and IMU clock-offset error visualization.
-- Added dark/light tokens, responsive layouts, keyboard controls, visible focus and loading/empty/error states; browser rendering remains unverified.
+- Added dark/light tokens, responsive layouts, keyboard controls, visible focus and loading/empty/error states; viewer rendered in the in-app browser (overview, query lab, benchmarks) with no console errors.
 - `node demo.mjs` builds the release CLI, generates data, indexes, queries, benchmarks and opens a local inspector; installs locked viewer dependencies if absent.
 - `--data-only` regenerates fixtures; `--viewer-only` serves checked-in generated data; `--no-open` omits browser launch.
 - Rewrote recruiter README with architecture, quick start, script-generated results and explicit limits. Details: `docs/inspector.md`, `docs/demo-results.md`.
@@ -31,11 +31,11 @@ Finish-and-polish showcase on the existing `agent/v1-finish` branch (2026-12-10)
 - `verify --fast: FAIL  (evidence: artifacts/verify/20261210T234915Z)`; docs/hygiene, Python format/lint/types/tests could not execute.
 - `verify --full: FAIL  (evidence: artifacts/verify/20261211T000628Z)`; the same Python issue also blocks diff/commit guards. The root verifier does not run the nested viewer checks; those were run separately.
 - Acceptance suite not rerun here. Previous PROGRESS reported 29 passing with `--runxfail`, and strict XPASS failures under the default pending marks. Protected acceptance files remain untouched.
-- Browser host unavailable; native Edge automation denied. Desktop/mobile visual review, browser interactions, automatic browser opening and axe results are unverified.
+- Desktop visual review done in the in-app browser; mobile review, axe audit and automatic browser opening are unverified.
 - cargo-deny/license audit, independent verification, peak memory, cold-cache performance and the full multi-seed evaluation remain unrun. No environment setup attempted.
 
 ## Limits and next steps
 1. Owner runs Python checks/acceptance and reviews the existing protected Cargo.lock plus the pre-existing viewer package/lockfile additions.
-2. Complete browser visual and accessibility review; replace the README screenshot placeholder.
+2. Run the axe/mobile review; replace the README screenshot placeholder.
 3. Apply `COMMIT_PLAN.txt` from a writable Git session; it is intentionally ignored by the existing .git/info/exclude. No PR or push script was created.
 4. Python SDK, licensed public sample and notebook remain future work. Measurements cover generated data only; the baseline shares alignment code, and browser plans estimate rather than measure I/O.
