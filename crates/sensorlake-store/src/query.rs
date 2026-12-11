@@ -223,4 +223,84 @@ mod tests {
             .value(0);
         assert!((value - 1000.25).abs() < 1e-9, "{value}");
     }
+
+    #[test]
+    fn empty_coverage_window_decodes_zero_chunks_and_leaves_all_rows_null() {
+        let path = write_to_temp("query-empty-window", &recording(3, true).bytes);
+        write_index(&path).unwrap();
+        let spec = r#"{"start_ns": 50000000000, "period_ns": 100000000, "count": 4,
+            "topics": [{"topic": "/a", "method": "nearest", "tolerance_ns": 10000000},
+                       {"topic": "/b", "method": "linear", "tolerance_ns": 10000000}]}"#;
+        let output = run(&path, &query(spec)).unwrap();
+        assert_eq!(output.batch.num_rows(), 4);
+        assert_eq!(output.report.io.bytes_decompressed, 0);
+        assert_eq!(output.report.io.messages_decoded, 0);
+        assert_eq!(output.report.io.payload_bytes_decoded, 0);
+        for topic_name in ["/a", "/b"] {
+            let topic = &output.report.topics[topic_name];
+            assert_eq!(topic.present, 0);
+            assert_eq!(topic.reused, 0);
+            assert_eq!(topic.missing, vec![0, 1, 2, 3]);
+            let column = output.batch.column_by_name(topic_name).unwrap().as_struct();
+            assert_eq!(column.null_count(), 4);
+        }
+    }
+
+    #[test]
+    fn chunk_boundary_linear_interpolation_fetches_only_adjacent_chunks() {
+        let path = write_to_temp("query-chunk-boundary", &recording(5, true).bytes);
+        write_index(&path).unwrap();
+        let spec = r#"{"start_ns": 950000000, "period_ns": 100000000, "count": 1,
+            "topics": [{"topic": "/b", "method": "linear", "tolerance_ns": 60000000}]}"#;
+        let output = run(&path, &query(spec)).unwrap();
+        let cells = output.batch.column_by_name("/b").unwrap().as_struct();
+        assert!(!cells.is_null(0));
+        let value = cells
+            .column_by_name("v")
+            .unwrap()
+            .as_primitive::<arrow::datatypes::Float64Type>()
+            .value(0);
+        assert!((value - 1009.5).abs() < 1e-9, "{value}");
+        assert_eq!(output.report.io.messages_decoded, 2);
+    }
+
+    #[test]
+    fn clock_offset_alignment_shifts_nearest_and_linear_selection() {
+        let path = write_to_temp("query-clock-offset", &recording(3, true).bytes);
+        write_index(&path).unwrap();
+        let spec = r#"{"start_ns": 1050000000, "period_ns": 100000000, "count": 2,
+            "topics": [{"topic": "/a", "method": "nearest", "tolerance_ns": 0, "offset_ns": 50000000},
+                       {"topic": "/b", "method": "linear", "tolerance_ns": 100000000, "offset_ns": -25000000}]}"#;
+        let output = run(&path, &query(spec)).unwrap();
+        let nearest_col = output.batch.column_by_name("/a").unwrap().as_struct();
+        assert_eq!(
+            nearest_col
+                .column_by_name("log_ns")
+                .unwrap()
+                .as_primitive::<arrow::datatypes::Int64Type>()
+                .value(0),
+            1_000_000_000
+        );
+        let linear_col = output.batch.column_by_name("/b").unwrap().as_struct();
+        let interpolated = linear_col
+            .column_by_name("v")
+            .unwrap()
+            .as_primitive::<arrow::datatypes::Float64Type>()
+            .value(0);
+        assert!((interpolated - 1010.75).abs() < 1e-9, "{interpolated}");
+    }
+
+    #[test]
+    fn oversampled_nearest_query_reports_frame_reuse_and_linear_does_not() {
+        let path = write_to_temp("query-reuse", &recording(2, true).bytes);
+        write_index(&path).unwrap();
+        let spec = r#"{"start_ns": 0, "period_ns": 25000000, "count": 5,
+            "topics": [{"topic": "/a", "method": "nearest", "tolerance_ns": 60000000},
+                       {"topic": "/b", "method": "linear", "tolerance_ns": 100000000}]}"#;
+        let output = run(&path, &query(spec)).unwrap();
+        assert_eq!(output.report.topics["/a"].present, 5);
+        assert_eq!(output.report.topics["/a"].reused, 3);
+        assert_eq!(output.report.topics["/b"].present, 5);
+        assert_eq!(output.report.topics["/b"].reused, 0);
+    }
 }
