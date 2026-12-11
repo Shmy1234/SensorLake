@@ -169,6 +169,127 @@ mod tests {
         assert_eq!(picks, vec![Pick::Nearest { sample: 0 }]);
     }
 
+    #[test]
+    fn dropout_window_leaves_interior_rows_missing_for_nearest_and_linear() {
+        let samples = [0, 10, 20, 100, 110];
+        let rows = [10, 20, 40, 60, 80, 100];
+        let nearest = plan(&request(Method::Nearest, 15, 0), &samples, &rows);
+        assert_eq!(
+            nearest,
+            vec![
+                Pick::Nearest { sample: 1 },
+                Pick::Nearest { sample: 2 },
+                Pick::Missing,
+                Pick::Missing,
+                Pick::Missing,
+                Pick::Nearest { sample: 3 },
+            ]
+        );
+        let linear = plan(&request(Method::Linear, 15, 0), &samples, &rows);
+        assert_eq!(
+            linear,
+            vec![
+                Pick::Linear {
+                    before: 1,
+                    after: 1
+                },
+                Pick::Linear {
+                    before: 2,
+                    after: 2
+                },
+                Pick::Missing,
+                Pick::Missing,
+                Pick::Missing,
+                Pick::Linear {
+                    before: 3,
+                    after: 3
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn linear_applies_positive_and_negative_clock_offsets() {
+        let positive = plan(&request(Method::Linear, 6, 5), &[0, 10], &[5, 10, 15]);
+        assert_eq!(
+            positive,
+            vec![
+                Pick::Linear {
+                    before: 0,
+                    after: 0
+                },
+                Pick::Linear {
+                    before: 0,
+                    after: 1
+                },
+                Pick::Linear {
+                    before: 1,
+                    after: 1
+                },
+            ]
+        );
+        let negative = plan(&request(Method::Linear, 6, -5), &[10, 20], &[5, 10, 15]);
+        assert_eq!(
+            negative,
+            vec![
+                Pick::Linear {
+                    before: 0,
+                    after: 0
+                },
+                Pick::Linear {
+                    before: 0,
+                    after: 1
+                },
+                Pick::Linear {
+                    before: 1,
+                    after: 1
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn extreme_i64_timestamps_with_offsets_do_not_overflow() {
+        let near_max = plan(
+            &request(Method::Nearest, 10, 50),
+            &[i64::MAX - 20],
+            &[i64::MAX],
+        );
+        assert_eq!(near_max, vec![Pick::Missing]);
+
+        let near_min = plan(
+            &request(Method::Nearest, 10, -50),
+            &[i64::MIN + 20],
+            &[i64::MIN],
+        );
+        assert_eq!(near_min, vec![Pick::Missing]);
+
+        let exact_after_shift = plan(
+            &request(Method::Linear, 5, -100),
+            &[i64::MAX - 10, i64::MAX],
+            &[i64::MAX - 105],
+        );
+        assert_eq!(
+            exact_after_shift,
+            vec![Pick::Linear {
+                before: 0,
+                after: 1
+            }]
+        );
+    }
+
+    #[test]
+    fn empty_sample_stream_returns_all_missing() {
+        assert_eq!(
+            plan(&request(Method::Nearest, 100, 0), &[], &[0, 10]),
+            vec![Pick::Missing, Pick::Missing]
+        );
+        assert_eq!(
+            plan(&request(Method::Linear, 100, 0), &[], &[0, 10]),
+            vec![Pick::Missing, Pick::Missing]
+        );
+    }
+
     fn brute_nearest(log_ns: &[i64], offset: i64, tolerance: i64, row: i64) -> Option<usize> {
         let distance =
             |s: usize| (i128::from(log_ns[s]) + i128::from(offset) - i128::from(row)).abs();

@@ -156,4 +156,32 @@ mod tests {
         assert_eq!(run(&path, &query(&unknown)).unwrap_err().exit_code(), 2);
         assert!(run(&path, &query(MIXED)).is_ok());
     }
+
+    #[test]
+    fn indexed_and_naive_match_on_empty_window_and_clock_offset_queries() {
+        let path = write_to_temp("naive-edge-parity", &recording(4, true).bytes);
+        write_index(&path).unwrap();
+
+        let empty = query(
+            r#"{"start_ns": 90000000000, "period_ns": 100000000, "count": 3,
+                "topics": [{"topic": "/a", "method": "nearest", "tolerance_ns": 10000000},
+                           {"topic": "/b", "method": "linear", "tolerance_ns": 10000000}]}"#,
+        );
+        let fast_empty = indexed(&path, &empty).unwrap();
+        let slow_empty = run(&path, &empty).unwrap();
+        assert_eq!(fast_empty.batch, slow_empty.batch);
+        assert_eq!(fast_empty.report.topics, slow_empty.report.topics);
+        assert_eq!(fast_empty.report.io.bytes_decompressed, 0);
+        assert!(slow_empty.report.io.bytes_decompressed > 0);
+
+        let shifted = query(
+            r#"{"start_ns": 950000000, "period_ns": 100000000, "count": 4,
+                "topics": [{"topic": "/a", "method": "nearest", "tolerance_ns": 40000000, "offset_ns": -30000000},
+                           {"topic": "/b", "method": "linear", "tolerance_ns": 100000000, "offset_ns": 20000000}]}"#,
+        );
+        let fast_shifted = indexed(&path, &shifted).unwrap();
+        let slow_shifted = run(&path, &shifted).unwrap();
+        assert_eq!(fast_shifted.batch, slow_shifted.batch);
+        assert_eq!(fast_shifted.report.topics, slow_shifted.report.topics);
+    }
 }

@@ -6,7 +6,16 @@ Camera frames, IMU samples and point clouds arrive at different rates and on clo
 
 This repository contains a working Rust query engine and a React inspector. All demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
 
-[screenshot: dark recording overview with topic timelines, a selected window, alignment coverage and measured latency comparison]
+![Dark recording overview with topic timelines, a selected window, estimated alignment coverage, and measured latency comparison](docs/images/overview-dark.png)
+
+<details>
+<summary>More views: light-mode benchmarks and 375px mobile layout</summary>
+
+![Light-mode benchmarks comparing indexed query latency, decompression share, and IMU offset sweep](docs/images/benchmarks-light.png)
+
+![Mobile 375px dark recording overview with tabbed navigation and zero horizontal overflow](docs/images/overview-mobile.png)
+
+</details>
 
 ## Try it
 
@@ -83,6 +92,7 @@ cargo test --locked
 npm --prefix viewer ci
 npm --prefix viewer test
 npm --prefix viewer run build
+node --test scripts/demo.test.mjs
 ```
 
 In the devcontainer, `./verify --fast` also runs Python and repository policy checks. `pytest --runxfail acceptance -q` exercises the human-owned pending acceptance tests without treating their implemented behavior as strict XPASS failures. See [PROGRESS.md](PROGRESS.md) for current measured checks and unavailable checks.
@@ -91,4 +101,4 @@ In the devcontainer, `./verify --fast` also runs Python and repository policy ch
 
 The Python SDK, public licensed recording and notebook are not implemented. Inputs support the encodings above; ROS 2 CDR, video codecs, clock-drift estimation, object storage and streaming are outside this demo. Offsets must be supplied; SensorLake does not infer them. Mixed-topic chunks are decompressed whole, and full-recording queries may be slower than a scan. Browser chunk estimates rely on timestamp bounds and do not replace measured CLI reports. The shipped benchmark covers one generated seed on one machine, not the multi-seed protocol in the spec. Peak memory and cold-cache performance are unmeasured.
 
-Desktop/mobile visual review and an automated accessibility audit remain unverified in this session. The UI includes semantic controls, visible focus, reduced-motion support, contrast-aware themes and scrollable data tables.
+Desktop (1280 px dark and light) and mobile (375 px) views were rendered and inspected in headless Chrome with zero horizontal overflow and zero console errors; an automated axe audit remains unrun. The UI includes ARIA tablist keyboard navigation, visible focus rings, WCAG AA-checked theme contrast, reduced-motion support, and scrollable data tables.

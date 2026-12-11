@@ -1,13 +1,54 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const data = join(root, "viewer/public/data");
 const work = join(root, "artifacts/demo");
 const binary = join(root, `target/release/sensorlake${process.platform === "win32" ? ".exe" : ""}`);
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+const usage = "Usage: node demo.mjs [--viewer-only | --data-only] [--no-open] [--port <1-65535>] [--help]";
+
+export class DemoUsageError extends Error {}
+
+function parsePort(raw) {
+  if (raw === undefined || !/^\d+$/.test(raw)) {
+    throw new DemoUsageError(`Invalid --port value: ${raw ?? "(missing)"}. Expected an integer 1..65535.`);
+  }
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1 || value > 65535) {
+    throw new DemoUsageError(`Port out of range: ${raw}. Expected 1..65535.`);
+  }
+  return value;
+}
+
+export function parseDemoArgs(argv) {
+  const options = { viewerOnly: false, dataOnly: false, noOpen: false, help: false, port: 5173 };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === "--viewer-only") options.viewerOnly = true;
+    else if (arg === "--data-only") options.dataOnly = true;
+    else if (arg === "--no-open") options.noOpen = true;
+    else if (arg === "--help" || arg === "-h") options.help = true;
+    else if (arg === "--port") {
+      options.port = parsePort(argv[index + 1]);
+      index += 1;
+    } else if (arg.startsWith("--port=")) {
+      options.port = parsePort(arg.slice("--port=".length));
+    } else {
+      throw new DemoUsageError(`Unknown argument: ${arg}. ${usage}`);
+    }
+  }
+  if (options.viewerOnly && options.dataOnly) {
+    throw new DemoUsageError(`Cannot combine --viewer-only and --data-only. ${usage}`);
+  }
+  return options;
+}
+
+export function viewerOrigin(port) {
+  return ["http:", "", `127.0.0.1:${port}`].join("/");
+}
 
 function run(command, args, cwd = root) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit", shell: command === "npm.cmd" });
@@ -48,20 +89,43 @@ function openBrowser(url) {
   child.unref();
 }
 
-async function serve() {
+async function serve(options) {
   if (!existsSync(join(root, "viewer/node_modules/vite/package.json"))) run(npm, ["ci"], join(root, "viewer"));
   const { createServer } = await import("./viewer/node_modules/vite/dist/node/index.js");
-  const server = await createServer({ root: join(root, "viewer"), server: { host: "127.0.0.1", port: 5173, strictPort: true } });
+  const server = await createServer({
+    root: join(root, "viewer"),
+    server: { host: "127.0.0.1", port: options.port, strictPort: true },
+  });
   await server.listen();
   server.printUrls();
-  if (!process.argv.includes("--no-open")) openBrowser("http://127.0.0.1:5173");
+  const shutdown = () => {
+    server.close().finally(() => process.exit(0));
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+  if (!options.noOpen) openBrowser(viewerOrigin(options.port));
 }
 
-try {
-  if (!process.argv.includes("--viewer-only")) generate();
-  if (!process.argv.includes("--data-only")) await serve();
-} catch (error) {
-  console.error(`Demo failed: ${error.message}`);
-  console.error("Prerequisites: Rust and Node.js. See README.md for the demo and verification commands.");
-  process.exitCode = 1;
+async function main() {
+  const options = parseDemoArgs(process.argv.slice(2));
+  if (options.help) {
+    console.log(usage);
+    return;
+  }
+  if (!options.viewerOnly) generate();
+  if (!options.dataOnly) await serve(options);
+}
+
+const isEntrypoint = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+if (isEntrypoint) {
+  main().catch((error) => {
+    if (error instanceof DemoUsageError) {
+      console.error(error.message);
+      process.exitCode = 2;
+      return;
+    }
+    console.error(`Demo failed: ${error.message}`);
+    console.error("Prerequisites: Rust and Node.js. See README.md for the demo and verification commands.");
+    process.exitCode = 1;
+  });
 }

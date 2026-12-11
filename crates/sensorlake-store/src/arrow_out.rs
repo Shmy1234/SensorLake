@@ -204,4 +204,108 @@ mod tests {
         let bytes = ipc_bytes(&batch).unwrap();
         assert!(bytes.starts_with(b"ARROW1"));
     }
+
+    #[test]
+    fn ipc_round_trip_preserves_schema_null_masks_and_values_for_mixed_columns() {
+        let nearest = Column::Nearest(vec![
+            Some(NearestCell {
+                log_ns: 100,
+                sample: 0,
+            }),
+            None,
+            Some(NearestCell {
+                log_ns: 300,
+                sample: 0,
+            }),
+        ]);
+        let linear = Column::Linear {
+            fields: vec!["ax".into(), "ay".into()],
+            cells: vec![
+                None,
+                Some(LinearCell {
+                    before_log_ns: 150,
+                    after_log_ns: 250,
+                    values: vec![1.25, -2.5],
+                }),
+                Some(LinearCell {
+                    before_log_ns: 300,
+                    after_log_ns: 300,
+                    values: vec![3.0, 4.0],
+                }),
+            ],
+        };
+        let nearest_payloads = payloads();
+        let empty_payloads = TopicPayloads::default();
+        let batch = build_batch(
+            &[100, 200, 300],
+            &[
+                NamedColumn {
+                    name: "/cam",
+                    column: &nearest,
+                    payloads: &nearest_payloads,
+                },
+                NamedColumn {
+                    name: "/imu",
+                    column: &linear,
+                    payloads: &empty_payloads,
+                },
+            ],
+        )
+        .unwrap();
+        let encoded = ipc_bytes(&batch).unwrap();
+        let mut reader =
+            arrow::ipc::reader::FileReader::try_new(std::io::Cursor::new(encoded), None).unwrap();
+        let decoded = reader.next().unwrap().unwrap();
+        assert!(reader.next().is_none());
+        assert_eq!(decoded.schema(), batch.schema());
+        assert_eq!(decoded, batch);
+        assert!(!decoded.schema().field(0).is_nullable());
+        assert_eq!(decoded.column_by_name("/cam").unwrap().null_count(), 1);
+        assert_eq!(decoded.column_by_name("/imu").unwrap().null_count(), 1);
+        let imu = decoded.column_by_name("/imu").unwrap().as_struct();
+        assert!(imu.is_null(0));
+        assert!(!imu.is_null(1));
+        assert!(
+            (imu.column_by_name("ax")
+                .unwrap()
+                .as_primitive::<arrow::datatypes::Float64Type>()
+                .value(1)
+                - 1.25)
+                .abs()
+                < 1e-12
+        );
+    }
+
+    #[test]
+    fn all_null_columns_round_trip_with_full_null_counts() {
+        let nearest = Column::Nearest(vec![None, None]);
+        let linear = Column::Linear {
+            fields: vec!["ax".into()],
+            cells: vec![None, None],
+        };
+        let empty = TopicPayloads::default();
+        let batch = build_batch(
+            &[10, 20],
+            &[
+                NamedColumn {
+                    name: "/cam",
+                    column: &nearest,
+                    payloads: &empty,
+                },
+                NamedColumn {
+                    name: "/imu",
+                    column: &linear,
+                    payloads: &empty,
+                },
+            ],
+        )
+        .unwrap();
+        let encoded = ipc_bytes(&batch).unwrap();
+        let mut reader =
+            arrow::ipc::reader::FileReader::try_new(std::io::Cursor::new(encoded), None).unwrap();
+        let decoded = reader.next().unwrap().unwrap();
+        assert_eq!(decoded.num_rows(), 2);
+        assert_eq!(decoded.column_by_name("/cam").unwrap().null_count(), 2);
+        assert_eq!(decoded.column_by_name("/imu").unwrap().null_count(), 2);
+    }
 }

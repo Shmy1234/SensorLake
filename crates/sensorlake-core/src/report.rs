@@ -108,4 +108,14 @@ mod tests {
             vec![1, 2]
         );
     }
+
+    #[test]
+    fn all_missing_picks_report_zero_present_and_empty_needed_samples() {
+        let picks = [Pick::Missing, Pick::Missing, Pick::Missing];
+        let report = summarize(&picks);
+        assert_eq!(report.present, 0);
+        assert_eq!(report.reused, 0);
+        assert_eq!(report.missing, vec![0, 1, 2]);
+        assert!(needed_samples(&picks).is_empty());
+    }
 }

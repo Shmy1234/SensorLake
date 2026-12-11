@@ -10,11 +10,11 @@ Benchmarks reads repeated measurements produced by `sensorlake bench`. The selec
 
 Initial fetches show loading placeholders; failed fetches or malformed JSON show a retry action with diagnostic text. An overview with no topics shows an empty recording state. Zero-coverage windows remain valid and display missing rows rather than an application error. Gap, clock and byte metadata come from the generator, inspector and benchmark; no numbers are invented in the browser.
 
-Query parameters preserve the view, theme, start, span, rate, tolerance and correction toggle. Use Share view or copy the URL. The static viewer does not accept uploads or execute arbitrary query files. Its local server binds to loopback. Native range, select and checkbox controls provide keyboard paths; tables scroll on narrow screens and reduced-motion preference disables loading animations.
+Query parameters preserve the view, theme, start, span, rate, tolerance, correction toggle and selected benchmark case. Use Share view or copy the URL. The static viewer does not accept uploads or execute arbitrary query files. Its local server binds to loopback. Workspace tabs support ARIA tablist roles and arrow, Home and End keyboard navigation; native range, select and checkbox controls provide keyboard paths; tables scroll on narrow screens and reduced-motion preference disables loading animations.
 
 ## Reproduction
 
-`node demo.mjs` builds a release binary, generates seed 7 for 60 seconds, indexes it, exports an overview, runs a dropout-crossing query and benchmarks 0.5, 2 and 10 second windows at three seeded positions each, plus a near-full-recording case. Each case has 30 timed repeats. The script then serves the viewer and opens a browser. `--data-only` omits the server and npm installation; `--viewer-only` uses the shipped JSON and skips Rust. `--no-open` leaves browser opening to the caller.
+`node demo.mjs` builds a release binary, generates seed 7 for 60 seconds, indexes it, exports an overview, runs a dropout-crossing query and benchmarks 0.5, 2 and 10 second windows at three seeded positions each, plus a near-full-recording case. Each case has 30 timed repeats. The script then serves the viewer and opens a browser. `--data-only` omits the server and npm installation; `--viewer-only` uses the shipped JSON and skips Rust. `--no-open` leaves browser opening to the caller, and `--port <1-65535>` overrides the default loopback port (`5173`).
 
 The fixture trio is `viewer/public/data/overview.json`, `reference.json` and `bench.json`. `reference.json` pairs a relative-time spec with a measured CLI report. Viewer tests require these fixtures and compare the planner's counts and missing row indices to the CLI. Missing fixtures fail the parity check. Full recording files and build outputs remain in ignored directories. Regenerating measurements intentionally changes the fixture and results report; timing fields are machine-dependent.
 
@@ -22,4 +22,4 @@ Base tolerances are camera 40 ms, IMU 20 ms and lidar 60 ms. The multiplier scal
 
 ## Verification limits
 
-The current build, unit tests and CLI fixture parity are measured locally. Browser access failed and native Edge access was denied, so responsive rendering, actual browser interactions and axe results are unverified. No automated browser audit is wired into the protected root verifier. A human visual and accessibility review remains required before treating the UI as validated.
+The build, viewer unit/component tests, CLI fixture parity, Node demo server/parity tests, and WCAG AA token contrast checks are measured locally. Desktop (1280 px dark and light) and mobile (375 px) layouts were rendered and checked in headless Chrome with zero horizontal overflow and zero console errors, producing the screenshots under `docs/images/`. An automated axe audit is not wired into the protected root verifier and remains unrun.

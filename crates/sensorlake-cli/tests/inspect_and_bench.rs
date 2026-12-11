@@ -114,3 +114,28 @@ fn bench_compares_the_indexed_query_with_the_naive_scan() -> Check {
     );
     Ok(())
 }
+
+#[test]
+fn bench_rejects_too_short_duration_with_exit_code_two() -> Check {
+    let directory = scratch("bench-short")?;
+    let out = text(&directory, "bench.json");
+    let work = text(&directory, "work");
+    let output = sensorlake(&[
+        "bench",
+        "--seed",
+        "1",
+        "--duration-s",
+        "5",
+        "--repeats",
+        "1",
+        "--positions",
+        "1",
+        "--work-dir",
+        &work,
+        "--out",
+        &out,
+    ])?;
+    assert_eq!(output.status.code(), Some(2));
+    assert!(!directory.join("bench.json").exists());
+    Ok(())
+}

@@ -38,6 +38,29 @@ describe("planner", () => {
     expect(plan.picks[1]).toEqual({ kind: "linear", before: 0, after: 1 });
     expect(plan.picks[2]).toEqual({ kind: "missing" });
   });
+
+  it("never counts linear interpolated rows as reused even at high output rates", () => {
+    const plan = planTopic(request("linear", 100), [0, 100], [10, 20, 30, 40]);
+    expect(plan.present).toBe(4);
+    expect(plan.missing).toEqual([]);
+    expect(plan.reused).toBe(0);
+  });
+
+  it("estimates zero chunks and zero bytes when a window has zero coverage", () => {
+    const overview: Overview = JSON.parse(
+      readFileSync(new URL("../public/data/overview.json", import.meta.url), "utf8"),
+    );
+    const result = estimate(overview, {
+      start_ns: 90_000_000_000,
+      period_ns: 100_000_000,
+      count: 5,
+      topics: [{ topic: "/camera", method: "nearest", tolerance_ns: 40_000_000, offset_ns: 0 }],
+    });
+    expect(result.chunksTouched).toBe(0);
+    expect(result.bytesDecompressed).toBe(0);
+    expect(result.topics[0]?.plan.present).toBe(0);
+    expect(result.topics[0]?.plan.missing).toEqual([0, 1, 2, 3, 4]);
+  });
 });
 
 describe("parity with the sensorlake command line", () => {
