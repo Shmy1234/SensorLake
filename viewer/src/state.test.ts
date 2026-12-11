@@ -56,6 +56,8 @@ describe("URL state sharing and theme helpers", () => {
     expect(parseView(new URLSearchParams("view=unknown"))).toBe("overview");
     expect(parseTheme(new URLSearchParams("theme=light"))).toBe("light");
     expect(parseTheme(new URLSearchParams("theme=sepia"))).toBe("dark");
+    expect(parseTheme(new URLSearchParams(), "light")).toBe("light");
+    expect(parseTheme(new URLSearchParams("theme=dark"), "light")).toBe("dark");
   });
 
   it("toggles between dark and light themes", () => {
@@ -173,14 +175,17 @@ describe("query spec building, dropout jumping, and benchmark formatting", () =>
         const value = match[2];
         if (key && value) vars[key] = value;
       }
-      for (const bg of ["bg", "sidebar", "panel", "subtle", "hover"]) {
-        for (const fg of ["text", "muted", "accent", "success", "warning"]) {
+      for (const bg of ["canvas", "surface", "surface-raised", "surface-inset", "interactive-hover"]) {
+        for (const fg of ["text", "text-muted", "brand", "success", "warning", "danger"]) {
           const fgColor = vars[fg];
           const bgColor = vars[bg];
           expect(fgColor && bgColor ? contrastRatio(fgColor, bgColor) : 0).toBeGreaterThanOrEqual(4.5);
         }
       }
-      expect(contrastRatio(vars["on-accent"] ?? "#000", vars["accent"] ?? "#fff")).toBeGreaterThanOrEqual(4.5);
+      for (const mark of ["camera", "imu", "lidar", "missing", "border-strong"]) {
+        expect(contrastRatio(vars[mark] ?? "#000", vars["surface-inset"] ?? "#000")).toBeGreaterThanOrEqual(3);
+      }
+      expect(contrastRatio(vars["on-brand"] ?? "#000", vars["brand"] ?? "#fff")).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
