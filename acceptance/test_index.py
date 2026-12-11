@@ -5,8 +5,6 @@ import pytest
 from harness import Query, Recording, Sensorlake, aligned_topic, window
 from mcap.writer import Writer
 
-pytestmark = pytest.mark.xfail(strict=True, reason="pending: index not implemented yet")
-
 
 def camera_query(recording: Recording) -> Query:
     topic = aligned_topic(recording.truth, "/camera", "nearest", 50_000_000)

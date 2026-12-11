@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["crates/sensorlake-core", "crates/sensorlake-store", "crates/sensorlake-gen", "crates/sensorlake-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+mcap = { version = "0.26", default-features = false, features = ["zstd"] }
+arrow = { version = "60", default-features = false, features = ["ipc"] }
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+rand = "0.9"
+rand_chacha = "0.9"
+jpeg-encoder = "0.7"
+proptest = "1"
+sensorlake-core = { path = "crates/sensorlake-core" }
+sensorlake-store = { path = "crates/sensorlake-store" }
+sensorlake-gen = { path = "crates/sensorlake-gen" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+module_name_repetitions = "allow"
+cast_precision_loss = "allow"
+struct_field_names = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"

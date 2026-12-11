@@ -9,8 +9,6 @@ from harness import Query, Recording, Sensorlake, Truth, aligned_topic, row_time
 from mcap.reader import make_reader
 from reference import Cell, expected_cells, read_topics, summarise
 
-pytestmark = pytest.mark.xfail(strict=True, reason="pending: query not implemented yet")
-
 MS = 1_000_000
 SECOND = 1_000_000_000
 

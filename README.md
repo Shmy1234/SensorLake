@@ -1,46 +1,94 @@
 # SensorLake
 
-Decode-aware multimodal robotics data infrastructure: a temporal query engine that extracts aligned training windows from robot recordings without decoding whole files.
+**Extract aligned training windows from robot recordings without decoding the whole file.**
 
-## Problem
+Camera frames, IMU samples and point clouds arrive at different rates and on clocks that disagree. SensorLake indexes an MCAP recording once, selects the chunks needed for a window, and returns an Arrow table with explicit gaps, frame reuse and I/O accounting.
 
-Robotics teams generate large volumes of asynchronous camera, LiDAR and telemetry data. Preparing synchronized training datasets requires expensive decoding, filtering, temporal alignment and preprocessing.
+This repository contains a working Rust query engine and a React inspector. All demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
 
-## Target Audience
+[screenshot: dark recording overview with topic timelines, a selected window, alignment coverage and measured latency comparison]
 
-Robotics startups and researchers, autonomous-vehicle teams, ML infrastructure teams and physical-AI labs.
+## Try it
 
-## Proposed Solution
+Prerequisites: a current stable Rust toolchain with a native linker, and Node.js 22.12+ with npm. From the repository root:
 
-Ingest recordings such as MCAP files and LeRobot-format datasets, normalize their timestamps, and build temporal and keyframe-aware indexes. Queries then decode only the data needed for each requested aligned window.
+```sh
+node demo.mjs
+```
 
-## Core Technical Contribution
+The command builds the release CLI, generates a seeded recording, indexes it, executes a query into Arrow, runs the benchmark, installs the viewer's locked npm dependencies when needed, and opens `http://127.0.0.1:5173`. The first run needs network access for uncached dependencies; subsequent queries run locally. Stop the server with Ctrl+C.
 
-A Rust ingestion and temporal-indexing engine with clock alignment and drift handling, selective, keyframe-aware decoding and query planning, Arrow/Parquet storage and a Python SDK, all checked against reference preprocessing for correctness.
+For a fast tour of the checked-in demo JSON, use `node demo.mjs --viewer-only`. For headless regeneration use `node demo.mjs --data-only`; add `--no-open` to serve without launching a browser. The recording, truth, query, Arrow result and report live under ignored `artifacts/demo/`. The small JSON fixtures under `viewer/public/data/` are reproducible demo inputs, not real-world data.
 
-## Planned Technology
+In the inspector:
 
-- **Required core:** Rust, Arrow/Parquet, Python (PyO3 SDK), small public or generated MCAP and robotics datasets, CPU-only queries.
-- **Optional extensions:** DataFusion extensions, larger public datasets, object storage and streaming ingestion.
+1. Move the query window across the topic timelines.
+2. Jump to a generated dropout and inspect missing rows. Raise the output rate to see reused frames.
+3. Toggle known clock-offset correction; export the query spec from Query lab.
+4. Open Benchmarks to compare latency distributions, decompression and alignment error. Share view copies a URL containing the current settings.
 
-Any replicated or generated data will be labeled, and dataset licenses will be verified. No sensors are required.
+The browser estimates alignment from timestamps. Run an exported `query.json` through the CLI to decode payloads and measure actual I/O:
 
-## Research Direction
+```sh
+cargo run --release --locked -p sensorlake-cli -- query artifacts/demo/seed7.mcap --spec query.json --out artifacts/demo/custom.arrow --report artifacts/demo/custom-report.json
+```
 
-Decode-aware temporal queries for multimodal robot-learning data. Planned baselines are native LeRobot data loading, Python/Pandas/FFmpeg pipelines, DuckDB with Parquet, and existing indexed robotics storage systems.
+## What is implemented
 
-## Development Status
+- Seeded JPEG camera, JSON IMU and binary XYZI lidar recordings with zstd compression and chunk CRCs.
+- Deterministic temporal sidecars, recording-fingerprint validation, selective chunk reads and checksum verification.
+- Nearest alignment with earlier-sample tie breaking, bounded linear interpolation, per-topic offsets, explicit missing values and frame reuse.
+- Atomic Arrow IPC output plus a JSON I/O report; invalid requests, stale indexes and corrupt recordings have distinct exit codes.
+- Recording inspection, a full-decode baseline, repeated latency measurements and ground-truth alignment-error analysis.
+- A static, dark-first inspector with light mode, keyboard controls, shareable query settings, loading/empty/error states and responsive layouts.
 
-**Planning.** No implementation exists yet.
+## Architecture
 
-## Roadmap
+```mermaid
+flowchart LR
+    CLI["Rust CLI"] --> GEN["gen: seeded MCAP + truth"]
+    CLI --> STORE["store: index, chunk reads, CRC, Arrow"]
+    STORE --> CORE["core: validation, alignment, interpolation"]
+    GEN --> MCAP["MCAP recording"]
+    MCAP --> STORE
+    CLI --> JSON["inspect + benchmark JSON"]
+    JSON --> UI["React / TypeScript inspector"]
+    UI --> SPEC["query.json"]
+    SPEC --> CLI
+```
 
-1. MCAP ingestion and timestamp normalization.
-2. Temporal index and aligned-window queries.
-3. Selective decoding.
-4. Python SDK.
-5. Benchmarks against baselines, then a report.
+Core logic performs no I/O. The generator shares no code with the query path. Store owns recording access and serialization; the CLI composes them. The browser never executes Rust queries: its planner is checked against CLI reports. [Specification](docs/spec.md) · [Architecture](docs/architecture.md) · [Inspector and demo](docs/inspector.md).
 
-## Portfolio
+## Results
 
-[sahilregonda.com/sensorlake](https://sahilregonda.com/sensorlake) (planned; this page does not exist yet).
+<!-- demo-results:start -->
+windows/x86_64, 16 logical CPUs, release build, warm cache. Seed 7, generated 60 s recording, 30 timed repeats per case.
+
+| Evidence | Window | Indexed median | Full scan median | Decompressed vs full scan | Identical output |
+|---|---|---|---|---|---|
+| Measured on generated data | 2.0 s | 2.921 ms | 48.821 ms | 5.06% | yes |
+| Measured on generated data | 59.9 s | 74.443 ms | 66.985 ms | 100.00% | yes |
+<!-- demo-results:end -->
+
+These are demonstration measurements, not a completed research evaluation. Latency excludes Arrow file serialization. The near-full-recording case shows the limit of selective decoding. [All cases, method and environment](docs/demo-results.md) and [raw measurements](viewer/public/data/bench.json) include quartiles, byte counters and alignment errors. Regenerate the table and report with `node demo.mjs --data-only`; `node scripts/demo-results.mjs` rebuilds the prose from existing measurements.
+
+The full-decode baseline uses the same alignment logic as the indexed engine. The separate Python acceptance tests use an independent MCAP reader and alignment reference.
+
+## Verify
+
+```sh
+cargo fmt --all --check
+cargo clippy --all-targets --locked -- -D warnings
+cargo test --locked
+npm --prefix viewer ci
+npm --prefix viewer test
+npm --prefix viewer run build
+```
+
+In the devcontainer, `./verify --fast` also runs Python and repository policy checks. `pytest --runxfail acceptance -q` exercises the human-owned pending acceptance tests without treating their implemented behavior as strict XPASS failures. See [PROGRESS.md](PROGRESS.md) for current measured checks and unavailable checks.
+
+## Limits and next work
+
+The Python SDK, public licensed recording and notebook are not implemented. Inputs support the encodings above; ROS 2 CDR, video codecs, clock-drift estimation, object storage and streaming are outside this demo. Offsets must be supplied; SensorLake does not infer them. Mixed-topic chunks are decompressed whole, and full-recording queries may be slower than a scan. Browser chunk estimates rely on timestamp bounds and do not replace measured CLI reports. The shipped benchmark covers one generated seed on one machine, not the multi-seed protocol in the spec. Peak memory and cold-cache performance are unmeasured.
+
+Desktop/mobile visual review and an automated accessibility audit remain unverified in this session. The UI includes semantic controls, visible focus, reduced-motion support, contrast-aware themes and scrollable data tables.
