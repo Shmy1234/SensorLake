@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { bytes, download, exportSpec, loadData } from "./data";
 import { estimate } from "./estimate";
 import { Timeline } from "./Timeline";
 import { QueryControls, QueryResults, type WindowSettings } from "./QueryPanel";
 import { BenchmarkSummary, Benchmarks } from "./Benchmarks";
 import { Icon } from "./icons";
+import { nextTabView, panelId, tabId } from "./navigation";
 import {
   applySearchParams,
   buildQuerySpec,
@@ -29,8 +30,16 @@ const titles: Record<View, [string, string]> = {
   benchmarks: ["The cost of a window", "Selective decoding, measured against a full-recording scan."],
 };
 
-function Sidebar({ view, change }: { view: View; change: (view: View) => void }) {
-  return <aside className="sidebar"><a className="brand" href="?"><span className="brand-mark"><Icon name="wave" size={24} /></span><span>SensorLake<small>ROBOTICS DATA ENGINE</small></span></a><div className="workspace-label">WORKSPACE <span>v0.1</span></div><nav aria-label="Workspace">{VIEWS.map((item, at) => <button key={item} type="button" aria-current={view === item ? "page" : undefined} className={view === item ? "nav-item active" : "nav-item"} onClick={() => change(item)}><Icon name={item === "benchmarks" ? "bench" : item} /><span>{VIEW_LABELS[item]}</span><span className="nav-index">0{at + 1}</span></button>)}</nav><div className="sidebar-bottom"><div className="engine-status"><span className="status-dot" /><span>Local-first. CPU-only.</span></div><p>Index once.<br />Decode what matters.</p><span className="mono muted">MCAP → INDEX → ARROW</span></div></aside>;
+export function Sidebar({ view, change }: { view: View; change: (view: View) => void }) {
+  const tabRefs = useRef<Partial<Record<View, HTMLButtonElement | null>>>({});
+  const handleKeyDown = (item: View, event: KeyboardEvent<HTMLButtonElement>) => {
+    const next = nextTabView(item, event.key);
+    if (!next) return;
+    event.preventDefault();
+    change(next);
+    tabRefs.current[next]?.focus();
+  };
+  return <aside className="sidebar"><a className="brand" href="?"><span className="brand-mark"><Icon name="wave" size={24} /></span><span>SensorLake<small>ROBOTICS DATA ENGINE</small></span></a><div className="workspace-label">WORKSPACE <span>v0.1</span></div><nav aria-label="Workspace"><div className="nav-list" role="tablist" aria-label="Workspace views">{VIEWS.map((item, at) => <button key={item} ref={(node) => { tabRefs.current[item] = node; }} id={tabId(item)} type="button" role="tab" aria-selected={view === item} aria-controls={panelId(item)} tabIndex={view === item ? 0 : -1} className={view === item ? "nav-item active" : "nav-item"} onClick={() => change(item)} onKeyDown={(event) => handleKeyDown(item, event)}><Icon name={item === "benchmarks" ? "bench" : item} /><span>{VIEW_LABELS[item]}</span><span className="nav-index" aria-hidden="true">0{at + 1}</span></button>)}</div></nav><div className="sidebar-bottom"><div className="engine-status"><span className="status-dot" aria-hidden="true" /><span>Local-first. CPU-only.</span></div><p>Index once.<br />Decode what matters.</p><span className="mono muted">MCAP → INDEX → ARROW</span></div></aside>;
 }
 
 export function LoadingState() {
@@ -95,5 +104,5 @@ export default function App() {
     history.replaceState(null, "", `${location.pathname}${search}${location.hash}`);
   }, [view, theme]);
   const share = async () => { try { await navigator.clipboard.writeText(location.href); setMessage("Link copied. Query settings are included."); } catch { setMessage("Copy this page's URL from the address bar to share the current settings."); } };
-  return <div className="app-shell"><a className="skip-link" href="#main">Skip to content</a><Sidebar view={view} change={setView} /><div className="main-shell"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{VIEW_LABELS[view]}</strong></div><div className="topbar-actions"><span className="dataset-status"><span className="status-dot" />Generated dataset</span><button type="button" className="icon-button" onClick={() => setTheme(toggleTheme)} aria-label={`Switch to ${toggleTheme(theme)} mode`} aria-pressed={theme === "light"}><Icon name="sun" /></button></div></header><main id="main"><div className="page-heading"><div><div className="eyebrow">MULTIMODAL / TEMPORAL / SELECTIVE</div><h1>{titles[view][0]}</h1><p>{titles[view][1]}</p></div><button type="button" className="secondary share-button" onClick={share}><Icon name="link" size={16} /> Share view</button></div><div className="notification" role="status" aria-live="polite" aria-atomic="true">{message && <><span>{message}</span><button type="button" onClick={() => setMessage("")} aria-label="Dismiss notification">×</button></>}</div>{state.kind === "loading" && <LoadingState />}{state.kind === "error" && <ErrorState message={state.message} retry={() => setRetry((value) => value + 1)} />}{state.kind === "ready" && <Inspector data={state.data} view={view} setView={setView} notify={setMessage} />}<footer className="page-footer"><span><Icon name="wave" size={16} /> SensorLake <span className="muted">/ v0.1 inspector</span></span><span>Generated data. Explicit gaps. Reproducible queries.</span></footer></main></div></div>;
+  return <div className="app-shell"><a className="skip-link" href="#main">Skip to content</a><Sidebar view={view} change={setView} /><div className="main-shell"><header className="topbar"><div className="breadcrumb" aria-label="Current section">Workspace <span aria-hidden="true">/</span> <strong>{VIEW_LABELS[view]}</strong></div><div className="topbar-actions"><span className="dataset-status"><span className="status-dot" aria-hidden="true" />Generated dataset</span><button type="button" className="icon-button" onClick={() => setTheme(toggleTheme)} aria-label={`Switch to ${toggleTheme(theme)} mode`} aria-pressed={theme === "light"} title={`Switch to ${toggleTheme(theme)} mode`}><Icon name={theme === "dark" ? "sun" : "moon"} /></button></div></header><main id="main"><div className="page-heading"><div><div className="eyebrow">MULTIMODAL / TEMPORAL / SELECTIVE</div><h1>{titles[view][0]}</h1><p>{titles[view][1]}</p></div><button type="button" className="secondary share-button" onClick={share} aria-label="Share view"><Icon name="link" size={16} /><span>Share view</span></button></div><div className="notification" role="status" aria-live="polite" aria-atomic="true">{message && <><span>{message}</span><button type="button" onClick={() => setMessage("")} aria-label="Dismiss notification">×</button></>}</div><div className="view-panel" role="tabpanel" id={panelId(view)} aria-labelledby={tabId(view)}>{state.kind === "loading" && <LoadingState />}{state.kind === "error" && <ErrorState message={state.message} retry={() => setRetry((value) => value + 1)} />}{state.kind === "ready" && <Inspector data={state.data} view={view} setView={setView} notify={setMessage} />}</div><footer className="page-footer"><span><Icon name="wave" size={16} /> SensorLake <span className="muted">/ v0.1 inspector</span></span><span>Generated data. Explicit gaps. Reproducible queries.</span></footer></main></div></div>;
 }
