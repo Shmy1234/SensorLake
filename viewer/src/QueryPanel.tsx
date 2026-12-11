@@ -1,8 +1,9 @@
 import { bytes } from "./data";
 import type { Estimate } from "./estimate";
 import { Icon } from "./icons";
+import type { WindowSettings } from "./state";
 
-export interface WindowSettings { start: number; span: number; hz: number; corrected: boolean; tolerance: number }
+export type { WindowSettings };
 interface ControlsProps { settings: WindowSettings; duration: number; update: (next: Partial<WindowSettings>) => void; exportQuery: () => void; dropout: () => void }
 
 function Slider({ label, value, min, max, step, unit, change }: { label: string; value: number; min: number; max: number; step: number; unit: string; change: (next: number) => void }) {
