@@ -9,8 +9,6 @@ from mcap.records import Chunk
 from mcap.stream_reader import StreamReader
 from reference import read_topics
 
-pytestmark = pytest.mark.xfail(strict=True, reason="pending: generator not implemented yet")
-
 SECOND = 1_000_000_000
 RATES_HZ = {"/camera": 15, "/imu": 100, "/lidar": 10}
 ENCODINGS = {"/camera": "jpeg", "/imu": "json", "/lidar": "xyzi32le"}
