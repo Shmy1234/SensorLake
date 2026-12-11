@@ -26,8 +26,9 @@ export function parseView(params: URLSearchParams): View {
   return value === "query" || value === "benchmarks" ? value : "overview";
 }
 
-export function parseTheme(params: URLSearchParams): Theme {
-  return params.get("theme") === "light" ? "light" : "dark";
+export function parseTheme(params: URLSearchParams, fallback: Theme = "dark"): Theme {
+  const theme = params.get("theme");
+  return theme === "light" || theme === "dark" ? theme : fallback;
 }
 
 export function toggleTheme(theme: Theme): Theme {

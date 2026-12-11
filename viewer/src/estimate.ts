@@ -9,6 +9,7 @@ export interface TopicOutcome {
 export interface Estimate {
   rows: number[];
   topics: TopicOutcome[];
+  touchedChunks: readonly number[];
   chunksTouched: number;
   chunksTotal: number;
   bytesDecompressed: number;
@@ -41,6 +42,7 @@ export function estimate(overview: Overview, spec: QuerySpec): Estimate {
   return {
     rows,
     topics,
+    touchedChunks: [...touched],
     chunksTouched: touched.size,
     chunksTotal: overview.chunks.length,
     bytesDecompressed,
