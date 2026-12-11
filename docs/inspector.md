@@ -4,7 +4,7 @@ The inspector is a static React, Vite and TypeScript application in `viewer/`. I
 
 ## Workflow and states
 
-Overview shows recording sizes, message counts, per-topic timestamps and generated dropouts. Query lab changes a start time, window length, output rate, tolerance multiplier and clock correction. Timestamp plans report present, missing and reused rows. Export writes a CLI-compatible query with the original absolute time origin, preserved with integer arithmetic. The CLI remains responsible for payload decoding, checksums, Arrow output and measured I/O.
+Overview shows recording sizes, message counts, per-topic timestamps, generated dropouts, and an estimated MCAP chunk selection track beside the query controls and alignment preview. Query lab adds the full CLI query spec export with the original absolute time origin, preserved with integer arithmetic. The CLI remains responsible for payload decoding, checksums, Arrow output and measured I/O.
 
 Benchmarks reads repeated measurements produced by `sensorlake bench`. The selected case includes median and quartiles, relative decompression, output equality and the environment. The IMU chart plots measured mean absolute ax error against residual offset relative to known skew correction. The timing protocol warms each engine with one untimed run; indexed cases are timed before full scans. These are exploratory single-seed measurements and may have order or cache bias.
 
@@ -22,4 +22,4 @@ Base tolerances are camera 40 ms, IMU 20 ms and lidar 60 ms. The multiplier scal
 
 ## Verification limits
 
-The build, viewer unit/component tests, CLI fixture parity, Node demo server/parity tests, and WCAG AA token contrast checks are measured locally. Desktop (1280 px dark and light) and mobile (375 px) layouts were rendered and checked in headless Chrome with zero horizontal overflow and zero console errors, producing the screenshots under `docs/images/`. An automated axe audit is not wired into the protected root verifier and remains unrun.
+The build, viewer unit/component tests, CLI fixture parity, Node demo server/parity tests, and WCAG AA token contrast checks are measured locally. Desktop (1440 px) and mobile (375 px) layouts in both dark and light themes were verified in Chrome via Playwright with axe-core (0 violations, 0 horizontal overflow, 0 console errors), producing the screenshots under `docs/images/`. Automated axe checks are not wired into the protected root verifier.
