@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { EmptyRecordingState, ErrorState, LoadingState, Sidebar } from "./App";
+import { EmptyRecordingState, ErrorState, LoadingState, WorkspaceTabs } from "./App";
 import { Benchmarks, BenchmarkSummary } from "./Benchmarks";
 import { estimate } from "./estimate";
 import { QueryControls, QueryResults } from "./QueryPanel";
@@ -36,8 +36,8 @@ describe("viewer state components", () => {
     expect(emptyHtml).toContain("Reload data");
   });
 
-  it("renders ARIA tablist semantics with roving tabindex in Sidebar", () => {
-    const html = renderToStaticMarkup(<Sidebar view="query" change={() => undefined} />);
+  it("renders ARIA tablist semantics with roving tabindex in WorkspaceTabs", () => {
+    const html = renderToStaticMarkup(<WorkspaceTabs view="query" change={() => undefined} />);
     expect(html).toContain('role="tablist"');
     expect(html).toContain('id="tab-query"');
     expect(html).toContain('aria-selected="true"');
@@ -76,11 +76,14 @@ describe("timeline dropout handling and query panels", () => {
     const result = estimate(fixtureOverview, spec);
 
     const timelineHtml = renderToStaticMarkup(
-      <Timeline overview={fixtureOverview} start={12} span={2} duration={60} corrected={true} />,
+      <Timeline overview={fixtureOverview} start={12} span={2} duration={60} corrected={true} touched={result.touchedChunks} />,
     );
     expect(timelineHtml).toContain("Recording timeline");
     expect(timelineHtml).toContain("Generated dropout:");
     expect(timelineHtml).toContain("generated dropout intervals.");
+    expect(timelineHtml).toContain(`aria-label="${result.chunksTouched} of ${result.chunksTotal} chunks estimated to be decoded."`);
+    expect(timelineHtml).toContain(`${result.chunksTouched} / ${result.chunksTotal} <small>chunks touched</small>`);
+    expect(timelineHtml.match(/class="chunk touched"/g)).toHaveLength(result.chunksTouched);
 
     const controlsHtml = renderToStaticMarkup(
       <QueryControls
@@ -110,6 +113,7 @@ describe("benchmark views", () => {
     );
     expect(summaryHtml).toContain("IDENTICAL OUTPUT");
     expect(summaryHtml).toContain("Measured on generated data");
+    expect(summaryHtml).toContain("59.9 s span: 74.443 vs 66.985 ms (0.9×)");
 
     const mismatchBench: Bench = {
       ...fixtureBench,
@@ -129,6 +133,7 @@ describe("benchmark views", () => {
     expect(fullHtml).toContain("Indexed query vs full decode");
     expect(fullHtml).toContain("Clock correction matters");
     expect(fullHtml).toContain("All measured windows");
+    expect(fullHtml).toContain('aria-label="Measured query latency table"');
     expect(fullHtml).toContain("Measured query latency across window durations and start offsets");
   });
 });
