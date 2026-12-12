@@ -132,6 +132,7 @@
 .replay-scrub input { grid-column: 1 / -1; width: 100%; accent-color: var(--brand); }
 .replay-controls > p:not(.sr-only) { flex-basis: 100%; margin: 0; color: var(--text-secondary); font-size: 13px; }
 .replay-table th, .replay-table td { text-align: start; }
+.replay-table + .fine-print { margin: 0; padding: 10px 20px 14px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .replay-scene .selection { transition: left 320ms cubic-bezier(0.2, 0, 0, 1), width 320ms cubic-bezier(0.2, 0, 0, 1); }
@@ -148,7 +149,7 @@
   .topic-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; padding-block: 7px; }
   .topic-row .track { grid-column: 1 / -1; grid-row: 2; height: 30px; }
   .topic-row .chunk-track { height: 22px; }
-  .replay-controls { padding-inline: 12px; }
+  .replay-controls, .replay-table + .fine-print { padding-inline: 12px; }
   .topic-name small { font-size: 11px; margin-top: 2px; }
   .topic-count { font-size: 12px; }
   .topic-count small:first-child { display: inline; }
