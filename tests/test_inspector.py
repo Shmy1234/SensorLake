@@ -137,3 +137,15 @@ def test_open_recording_resets_seek(
     assert int(inspector.slider.cget("to")) == 59500
     assert inspector.table.set(inspector.table.get_children()[0], "t_ms") == "0"
     assert "decoded chunks [0]" in inspector.status.get()
+
+
+def test_window_opens_on_empty_state_then_shows_table(
+    recording: Recording, inspector: Inspector
+) -> None:
+    assert "Generate demo (simulated)" in inspector.empty.cget("text")
+    assert "Open recording" in inspector.empty.cget("text")
+    assert inspector.table.winfo_manager() == ""
+    assert inspector.root.minsize() == (760, 480)
+    inspector.load(lambda: recording)
+    assert inspector.empty.winfo_manager() == ""
+    assert inspector.table.winfo_manager() == "pack"

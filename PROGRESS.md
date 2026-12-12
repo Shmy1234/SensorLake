@@ -9,6 +9,10 @@ Local branch `work/release-readiness`, December 12, 2026. Desktop, CLI and Pytho
 - Git Bash `./verify --full` with GUARD_BASE=origin/main and CARGO_BUILD_JOBS=1 recorded evidence in `artifacts/verify/20261212T161507Z/`. Python passed 41 tests (12 SDK/desktop and 29 independent acceptance), Ruff format and lint, and strict mypy. Rust formatting and locked all-target Clippy with warnings denied passed. All 83 Rust tests passed. That run preceded the approved migration of the retired website tests.
 - After the approved [test migration](docs/test-migration.md), hosted verification on a190b6b failed Ruff formatting and line length. Formatting the guard preserved its Python syntax tree. The complete Windows verification passed with the approved protected changes enabled against origin/main. Evidence is in `artifacts/verify/20261212T212333Z/`.
 
+## Desktop design
+
+- 2026-12-12: targeted fixes on top of release-readiness: clam theme from the project palette, action bar, empty state, minimum size, screenshot at docs/images/desktop.png.
+
 ## Remaining gates
 
 - The draft PR needs a fresh hosted check, including serial Linux, Windows and macOS distribution builds. Only Windows ran locally. Linux uses Xvfb. The desktop distribution is a platform wheel, with one build per host and CPython minor version.
