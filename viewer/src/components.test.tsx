@@ -79,6 +79,8 @@ describe("timeline dropout handling and query panels", () => {
       <Timeline overview={fixtureOverview} start={12} span={2} duration={60} corrected={true} touched={result.touchedChunks} />,
     );
     expect(timelineHtml).toContain("Recording timeline");
+    expect(timelineHtml.match(/class="selection"/g)).toHaveLength(1);
+    expect(timelineHtml).toContain("Visible topic");
     expect(timelineHtml).toContain("Generated dropout:");
     expect(timelineHtml).toContain("generated dropout intervals.");
     expect(timelineHtml).toContain(`aria-label="${result.chunksTouched} of ${result.chunksTotal} chunks estimated to be decoded."`);

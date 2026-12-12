@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { Overview, TopicOverview, TopicTruth } from "./types";
 
 export interface DropoutBand {
@@ -28,17 +28,18 @@ export function dropoutBands(truth: TopicTruth | undefined, duration: number, fr
     .filter((band) => band.widthPercent > 0);
 }
 
-function density(topic: TopicOverview, duration: number, from: number) {
-  const bins = Array<number>(240).fill(0);
+function density(topic: TopicOverview, duration: number, from: number, offsetSeconds: number) {
+  const bins = Array<number>(120).fill(0);
   for (const time of topic.log_ns) {
-    const at = Math.floor((time / 1e9 - from) / duration * bins.length);
+    const at = Math.floor((time / 1e9 + offsetSeconds - from) / duration * bins.length);
     if (at >= 0 && at < bins.length) bins[at] = (bins[at] ?? 0) + 1;
   }
   const max = Math.max(1, ...bins);
   return bins.map((count, at) => count > 0 && (
     <span key={at} className="sample" style={{
       left: `${at / bins.length * 100}%`,
-      height: `${12 + count / max * 68}%`,
+      width: `${100 / bins.length}%`,
+      height: `${22 + count / max * 54}%`,
     }} />
   ));
 }
@@ -59,20 +60,20 @@ function scale(duration: number, seconds: number) {
   return Math.min(100, Math.max(0, seconds / (duration || 1) * 100));
 }
 
-function WindowBand({ start, span, duration, from = 0 }: Pick<Props, "start" | "span" | "duration" | "from">) {
+function WindowBand({ start, span, duration, from = 0, className = "selection" }: Pick<Props, "start" | "span" | "duration" | "from"> & { className?: string }) {
   const left = scale(duration, start - from);
-  return <span className="selection" style={{ left: `${left}%`, width: `${scale(duration, start + span - from) - left}%` }} />;
+  return <span className={className} style={{ left: `${left}%`, width: `${scale(duration, start + span - from) - left}%` }} />;
 }
 
-function TopicTrack({ topic, context }: { topic: TopicOverview; context: Props }) {
+function TopicTrack({ topic, context, active }: { topic: TopicOverview; context: Props; active: boolean }) {
   const { overview, duration, corrected, from = 0 } = context;
   const truth = overview.truth?.topics[topic.name];
   const bands = dropoutBands(truth, duration, from);
-  const samples = useMemo(() => density(topic, duration, from), [topic, duration, from]);
   const correction = corrected && truth ? -truth.skew_ns / 1e6 : 0;
+  const samples = useMemo(() => density(topic, duration, from, correction / 1000), [topic, duration, from, correction]);
   const rate = truth ? `${Math.round(1e9 / truth.period_ns)} Hz nominal` : undefined;
   return (
-    <div className="topic-row" data-topic={topic.name}>
+    <div className="topic-row" data-topic={topic.name} data-active={active}>
       <div className="topic-name">
         <strong><i aria-hidden="true" />{topic.name}</strong>
         <small>{topic.encoding}{rate && ` · ${rate}`}</small>
@@ -85,7 +86,7 @@ function TopicTrack({ topic, context }: { topic: TopicOverview; context: Props }
           <span key={band.fromNs} className="dropout" title={band.label}
             style={{ left: `${band.leftPercent}%`, width: `${band.widthPercent}%` }} />
         ))}
-        <WindowBand {...context} />
+        <WindowBand {...context} className="selection track-window" />
       </div>
       <div className="topic-count mono">
         {topic.messages.toLocaleString()} <small>messages</small>
@@ -95,7 +96,7 @@ function TopicTrack({ topic, context }: { topic: TopicOverview; context: Props }
   );
 }
 
-function ChunkTrack({ overview, touched, start, span, duration, from = 0, recorded }: Props) {
+function ChunkTrack({ overview, touched, duration, from = 0, recorded }: Props) {
   const selected = new Set(touched);
   const count = `${touched.length} of ${overview.chunks.length} chunks`;
   return (
@@ -115,7 +116,6 @@ function ChunkTrack({ overview, touched, start, span, duration, from = 0, record
               style={{ left: `${left}%`, width: `${right - left}%` }} />
           );
         })}
-        <WindowBand start={start} span={span} duration={duration} from={from} />
       </div>
       <div className="topic-count mono">{touched.length} / {overview.chunks.length} <small>{recorded ? "chunks decoded" : "chunks touched"}</small></div>
     </div>
@@ -123,6 +123,8 @@ function ChunkTrack({ overview, touched, start, span, duration, from = 0, record
 }
 
 export function Timeline(props: Props) {
+  const topics = props.overview.topics;
+  const [visibleTopic, setVisibleTopic] = useState(topics[0]?.name ?? "");
   const start = props.start.toFixed(3);
   const end = (props.start + props.span).toFixed(3);
   return (
@@ -134,25 +136,31 @@ export function Timeline(props: Props) {
           {start}–{end} s
         </span>
       </div>
-      {props.toolbar}
+      <label className="topic-picker">Visible topic
+        <select value={visibleTopic} onChange={(event) => setVisibleTopic(event.target.value)}>
+          {topics.map((topic) => <option key={topic.name} value={topic.name}>{topic.name}</option>)}
+        </select>
+      </label>
       <div className="timeline-inner">
         <div className="timeline-ruler">
           <span>Topic / encoding</span>
-          <div>{Array.from({ length: 7 }, (_, at) => (
+          <div className="ruler-ticks">{Array.from({ length: 7 }, (_, at) => (
             <span key={at}>{((props.from ?? 0) + props.duration * at / 6).toFixed(props.recorded ? 1 : 0)} s</span>
           ))}</div>
           <span>Count / correction</span>
         </div>
-        {props.overview.topics.map((topic) => <TopicTrack key={topic.name} topic={topic} context={props} />)}
+        {topics.map((topic) => <TopicTrack key={topic.name} topic={topic} context={props} active={topic.name === visibleTopic} />)}
         <ChunkTrack {...props} />
+        <div className="timeline-overlay" aria-hidden="true"><span /><div><WindowBand {...props} /></div></div>
       </div>
       <div className="timeline-footer">
         <span><i className="legend-sample" aria-hidden="true" />Recorded messages</span>
         <span><i className="legend-gap" aria-hidden="true" />Generated dropout</span>
         <span><i className="legend-window" aria-hidden="true" />Query window</span>
         <span><i className="legend-chunk" aria-hidden="true" />{props.recorded ? "Decoded chunk" : "Estimated decode"}</span>
-        {props.recorded && <span><i className="legend-skipped" aria-hidden="true" />Skipped chunk</span>}
+        <span><i className="legend-skipped" aria-hidden="true" />{props.recorded ? "Skipped chunk" : "Outside estimate"}</span>
       </div>
+      {props.toolbar}
     </section>
   );
 }
