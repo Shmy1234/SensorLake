@@ -485,13 +485,17 @@ def approved_web_retirement(view: DiffView, change: Change) -> bool:
         git("ls-files", "--error-unmatch", document, replacement)
         record = f"| `{change.path}` | `{replacement}::{test}` | "
         notes = (ROOT / document).read_text(encoding="utf-8")
-        if not any(line.startswith(record) and line[len(record):].strip(" |") for line in notes.splitlines()):
+        if not any(
+            line.startswith(record) and line[len(record) :].strip(" |")
+            for line in notes.splitlines()
+        ):
             return False
         tree = ast.parse((ROOT / replacement).read_text(encoding="utf-8"))
     except (OSError, SyntaxError, subprocess.CalledProcessError):
         return False
     return any(
-        isinstance(node, ast.FunctionDef) and node.name == test
+        isinstance(node, ast.FunctionDef)
+        and node.name == test
         and any(isinstance(item, ast.Assert) for item in ast.walk(node))
         for node in tree.body
     )
