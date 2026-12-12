@@ -1,4 +1,11 @@
 # SensorLake: context
+## Delivery contract
+- Desktop + CLI. Open directly in the working tool. No marketing homepage.
+- Release scenario: Open a generated recording, seek across streams and check alignment and selective reads.
+- Use this repository's own ignored .env. Keep the CPU fixture runnable without paid services.
+- Verify failure handling, clean install, packaging and online CPU execution. Record commands and gaps in PROGRESS.md.
+## Current state
+- Desktop inspector in `src/sensorlake` over the Rust CLI; web viewer retired. Evidence and next gate in PROGRESS.md.
 ## Purpose
 Robotics teams spend substantial effort decoding and aligning asynchronous recordings for training data. SensorLake serves researchers and infrastructure teams with temporal queries that extract aligned windows while avoiding unnecessary decoding.
 ## Required release
@@ -36,7 +43,7 @@ Robotics teams spend substantial effort decoding and aligning asynchronous recor
 - Check aligned windows against reference preprocessing.
 - Measure decoded bytes, latency, throughput, memory and storage overhead separately.
 - Report repeated comparisons and variation; do not turn scale targets into achieved results.
-- Registry status is planning, with no verified release.
+- Existing implementation. Verify from a clean install before any release claim.
 ## Key risks
 - Public dataset licenses are unverified.
 - Codec access patterns and timestamp drift can undermine selective decoding or alignment.

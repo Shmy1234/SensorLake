@@ -1,7 +1,19 @@
 # PROGRESS
 
 ## Current goal
-Design v5 viewer redesign on `design/v5` branched from `origin/main` (2026-12-12).
+Release readiness on `work/release-readiness` (2026-12-12): Desktop + CLI. Standalone web viewer retired.
+
+## Done (desktop release slice)
+- Upstream audit in `docs/desktop.md`: foxglove/mcap (MIT, benchmark/oracle), apache/datafusion (Apache-2.0, defer stats pruning), huggingface/lerobot (Apache-2.0, defer conversion). No code copied, no new upstream dependency.
+- `src/sensorlake`: Python adapter over the Rust CLI (`Recording.seek`, `demo`) and a native Tk inspector (`sensorlake-desktop`). Generate demo (simulated, seed 7, 60 s) or open an indexed MCAP plus truth JSON; each seek is one CLI query, 0.5 s at 20 Hz, three topics, residuals in ms, missing rows, bytes read and decoded chunks.
+- Retired `viewer/`, `demo.mjs`, `scripts/demo-*.mjs`, web screenshots, `docs/inspector.md`, `docs/video-notes.md`. Benchmark raw data moved to `docs/data/bench.json`; the CLI `inspect` and `bench` commands remain.
+- Evidence (Windows, debug CLI built with `cargo build --locked -j1 -p sensorlake-cli`): `pytest tests -q` 7 passed, including a hidden Tk window seek; ruff, ruff format, mypy strict, guard docs and hygiene pass. Seek at 42.2 s: camera missing on every row (generated dropout), 195,516 of the recording bytes read, chunk [42] decoded. Seek at 1.0 s: camera and IMU present, lidar missing on alternate rows (10 Hz vs 40 ms tolerance), chunk [1].
+- Not run this session: `cargo test`/clippy (Rust unchanged), acceptance suite (needs release build), `./verify` under WSL (no cargo/ruff there).
+
+## Next gate
+Release build plus `cargo test --locked` and `pytest acceptance`; packaging check of `pip install .` in a clean venv; wheel or installer bundling the CLI binary.
+
+## History
 
 ## Done (design v5)
 - One fixed survey palette in `viewer/src/tokens.css` (ground `#24231e`, surface `#302e26`, accent `#e1a95f`); the dark/light toggle, `theme` URL parameter and `prefers-color-scheme` branch are removed. Contrast is checked in `viewer/src/state.test.ts`.
