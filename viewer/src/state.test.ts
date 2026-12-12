@@ -12,9 +12,7 @@ import {
   formatSpeedup,
   parseBenchCase,
   parseSettings,
-  parseTheme,
   parseView,
-  toggleTheme,
 } from "./state";
 import type { Bench, Overview } from "./types";
 
@@ -49,28 +47,18 @@ function contrastRatio(first: string, second: string): number {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-describe("URL state sharing and theme helpers", () => {
-  it("parses valid view and theme query parameters with safe fallbacks", () => {
+describe("URL state sharing", () => {
+  it("parses shared views with safe fallbacks", () => {
     expect(parseView(new URLSearchParams("view=query"))).toBe("query");
     expect(parseView(new URLSearchParams("view=benchmarks"))).toBe("benchmarks");
     expect(parseView(new URLSearchParams("view=replay"))).toBe("replay");
     expect(parseView(new URLSearchParams("view=unknown"))).toBe("overview");
-    expect(parseTheme(new URLSearchParams("theme=light"))).toBe("light");
-    expect(parseTheme(new URLSearchParams("theme=sepia"))).toBe("dark");
-    expect(parseTheme(new URLSearchParams(), "light")).toBe("light");
-    expect(parseTheme(new URLSearchParams("theme=dark"), "light")).toBe("dark");
-  });
-
-  it("toggles between dark and light themes", () => {
-    expect(toggleTheme("dark")).toBe("light");
-    expect(toggleTheme("light")).toBe("dark");
   });
 
   it("serializes and preserves shared URL query parameters", () => {
-    const first = applySearchParams("", { view: "query", theme: "light", corrected: false, hz: 20 });
+    const first = applySearchParams("", { view: "query", corrected: false, hz: 20 });
     const params = new URLSearchParams(first);
     expect(params.get("view")).toBe("query");
-    expect(params.get("theme")).toBe("light");
     expect(params.get("corrected")).toBe("0");
     expect(params.get("hz")).toBe("20");
 
@@ -167,27 +155,24 @@ describe("query spec building, dropout jumping, and benchmark formatting", () =>
     expect(formatCaseLabel(sample)).toBe(`${sample.window_s.toFixed(1)} s window at ${sample.start_s.toFixed(3)} s`);
   });
 
-  it("maintains WCAG AA 4.5:1 contrast across dark and light token palettes", () => {
+  it("maintains WCAG AA 4.5:1 contrast in the fixed survey palette", () => {
     const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
-    const [darkBlock = "", lightBlock = ""] = css.split(':root[data-theme="light"]');
-    for (const block of [darkBlock, lightBlock]) {
-      const vars: Record<string, string> = {};
-      for (const match of block.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,6})(?![0-9a-fA-F])/g)) {
-        const key = match[1];
-        const value = match[2];
-        if (key && value) vars[key] = value;
-      }
-      for (const bg of ["canvas", "surface", "surface-raised", "surface-inset", "interactive-hover"]) {
-        for (const fg of ["text", "text-muted", "brand", "success", "warning", "danger"]) {
-          const fgColor = vars[fg];
-          const bgColor = vars[bg];
-          expect(fgColor && bgColor ? contrastRatio(fgColor, bgColor) : 0).toBeGreaterThanOrEqual(4.5);
-        }
-      }
-      for (const mark of ["camera", "imu", "lidar", "missing", "border-strong"]) {
-        expect(contrastRatio(vars[mark] ?? "#000", vars["surface-inset"] ?? "#000")).toBeGreaterThanOrEqual(3);
-      }
-      expect(contrastRatio(vars["on-brand"] ?? "#000", vars["brand"] ?? "#fff")).toBeGreaterThanOrEqual(4.5);
+    const vars: Record<string, string> = {};
+    for (const match of css.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,6})(?![0-9a-fA-F])/g)) {
+      const key = match[1];
+      const value = match[2];
+      if (key && value) vars[key] = value;
     }
+    for (const bg of ["canvas", "surface", "surface-raised", "surface-inset", "interactive-hover"]) {
+      for (const fg of ["text", "text-muted", "brand", "success", "warning", "danger"]) {
+        const fgColor = vars[fg];
+        const bgColor = vars[bg];
+        expect(fgColor && bgColor ? contrastRatio(fgColor, bgColor) : 0).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    for (const mark of ["camera", "imu", "lidar", "missing", "border-strong"]) {
+      expect(contrastRatio(vars[mark] ?? "#000", vars["surface-inset"] ?? "#000")).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrastRatio(vars["on-brand"] ?? "#000", vars["brand"] ?? "#fff")).toBeGreaterThanOrEqual(4.5);
   });
 });
