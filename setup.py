@@ -7,4 +7,7 @@ class BinaryDistribution(Distribution):
         return True
 
 
-setup(distclass=BinaryDistribution, package_data={"sensorlake": ["py.typed", "bin/*"]})
+setup(
+    distclass=BinaryDistribution,
+    package_data={"sensorlake": ["py.typed", "bin/*", "THIRD_PARTY.txt", "USAGE.md"]},
+)

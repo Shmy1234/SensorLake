@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -46,8 +47,20 @@ def binary() -> str:
     return found
 
 
+def cli() -> int:
+    name = "sensorlake.exe" if sys.platform == "win32" else "sensorlake"
+    bundled = Path(__file__).resolve().parent / "bin" / name
+    return subprocess.run([str(bundled), *sys.argv[1:]], check=False).returncode
+
+
 def run(*arguments: str) -> None:
-    process = subprocess.run([binary(), *arguments], capture_output=True, text=True, check=False)
+    process = subprocess.run(
+        [binary(), *arguments],
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if process.returncode != 0:
         raise SensorlakeError(process.stderr.strip() or f"exit {process.returncode}")
 
@@ -86,8 +99,13 @@ class Recording:
             raise SensorlakeError(f"cannot open {path}")
         self.path = path
         self.size = path.stat().st_size
-        data = json.loads(truth.read_text()) if truth else None
-        self.origin_ns, self.duration_ns, self.offsets = self._layout(data)
+        try:
+            data = json.loads(truth.read_text(encoding="utf8")) if truth else None
+            self.origin_ns, self.duration_ns, self.offsets = self._layout(data)
+        except (TypeError, ValueError, KeyError, OverflowError) as error:
+            raise SensorlakeError(f"invalid truth file: {error}") from error
+        if self.duration_ns < PERIOD_NS * COUNT:
+            raise SensorlakeError("truth duration shorter than one window")
 
     def _layout(self, truth: dict[str, Any] | None) -> tuple[int, int, dict[str, int]]:
         if truth is None:

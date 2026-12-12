@@ -32,7 +32,6 @@ The full-decode baseline uses the same alignment logic as the indexed engine. Th
 | Chunk replay | 1 to 2 of 61 chunks decoded per 0.5 s window at 20 Hz | Recorded Rust CLI queries with `--include-chunks` |
 | Camera gap | Missing rows: 0, 5, 10, 3, 0 over five replay windows | Recorded Rust CLI results |
 | Tests | Rust and Python desktop suites | [PROGRESS.md](PROGRESS.md), commands below |
-| Browser check | 0 horizontal overflow, 0 console errors across 8 view/size combinations (1440 px and 390 px) | Recorded Chrome + Playwright check of the current layout; [PROGRESS.md](PROGRESS.md) |
 
 ## Key Engineering Highlights & Tradeoffs
 
@@ -71,7 +70,9 @@ Core logic performs no I/O. The generator shares no code with the query path. St
 
 ## Desktop inspector
 
-Prerequisites: a stable Rust toolchain and Python 3.11+ with Tk.
+For a packaged install, see [usage](USAGE.md). Build on each target OS with the pinned Rust toolchain and CPython 3.11 with Tk. Run `python scripts/package.py --smoke` from the repository root (on headless Linux use `xvfb-run -a python scripts/package.py --smoke`). This builds with one Cargo job, writes a CLI ZIP and platform wheel under `artifacts/release/`, then installs into a temporary environment and opens and closes the native inspector. The wheel installs both commands and requires PyArrow. The ZIP runs independently.
+
+For development on Windows with Python 3.11+ and Tk, run
 
 ```sh
 cargo build --release --locked -p sensorlake-cli
@@ -79,7 +80,7 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e .
 .venv/Scripts/sensorlake-desktop
 ```
 
-Generate demo creates a **simulated** seeded recording, indexes it and opens it. Open recording takes an indexed `.mcap` plus its truth JSON. Each seek runs one CLI query for a 0.5 s window at 20 Hz across `/camera`, `/imu` and `/lidar` and shows per-row residuals in ms after known skew correction, `missing` rows, recording and index bytes read, and decoded chunk indices. Set `SENSORLAKE_BIN` to use a specific binary. `python scripts/package.py` builds a platform wheel in `dist/` that bundles the release CLI. From Python, `sensorlake.query(path, spec)` returns a pyarrow table and the I/O report.
+Generate demo creates a **simulated** seeded recording, indexes it and opens it. Open recording takes an indexed `.mcap` plus its truth JSON. Each seek runs one CLI query for a 0.5 s window at 20 Hz across `/camera`, `/imu` and `/lidar` and shows per-row residuals in ms after known skew correction, `missing` rows, recording and index bytes read, and decoded chunk indices. Set `SENSORLAKE_BIN` to use a specific binary. From Python, `sensorlake.query(path, spec)` returns a pyarrow table and the I/O report.
 
 Custom queries run directly through the CLI:
 
@@ -95,14 +96,13 @@ Add `--include-chunks` to list the decoded chunk indices in the report. The desk
 cargo fmt --all --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
-python -m pytest tests -q
+python -m pytest tests acceptance -q
 ```
 
 See PROGRESS.md for recorded counts; they are historical verification, not a claim that every environment can run them unchanged. Repository guards: `python scripts/guard.py docs` and `python scripts/guard.py hygiene`.
 
-In the devcontainer, `./verify --fast` also runs Python and repository policy checks. `pytest --runxfail acceptance -q` exercises the human-owned pending acceptance tests without treating their implemented behavior as strict XPASS failures. See [PROGRESS.md](PROGRESS.md) for current measured checks and unavailable checks.
+Build the CLI before running desktop tests. On headless Linux use `xvfb-run -a ./verify --full` for a virtual display. See [PROGRESS.md](PROGRESS.md) for current measured checks and unavailable checks.
 
 ## Scope & Limitations
 
 A full Python SDK, public licensed recording and notebook are not implemented. Inputs support the encodings above; ROS 2 CDR, video codecs, clock-drift estimation, object storage and streaming are outside this demo. Offsets must be supplied; SensorLake does not infer them. Mixed-topic chunks are decompressed whole, and full-recording queries may be slower than a scan. The shipped benchmark covers one generated seed on one machine, not the multi-seed protocol in the spec. Peak memory and cold-cache performance are unmeasured.
-

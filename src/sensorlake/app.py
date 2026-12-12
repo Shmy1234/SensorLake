@@ -2,7 +2,7 @@ import sys
 import tkinter as tk
 from collections.abc import Callable
 from pathlib import Path
-from tempfile import mkdtemp
+from tempfile import TemporaryDirectory, mkdtemp
 from tkinter import filedialog, messagebox, ttk
 
 from sensorlake.inspector import TOPICS, Recording, SensorlakeError, Window, demo
@@ -13,6 +13,7 @@ COLUMNS = ("t_ms", *TOPICS)
 class Inspector:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
+        self.workspace = TemporaryDirectory(prefix="sensorlake-")
         self.recording: Recording | None = None
         root.title("SensorLake inspector")
         bar = ttk.Frame(root, padding=6)
@@ -34,7 +35,8 @@ class Inspector:
         ttk.Label(root, textvariable=self.status, padding=6).pack(fill="x")
 
     def generate(self) -> None:
-        self.load(lambda: demo(Path(mkdtemp(prefix="sensorlake-"))))
+        folder = Path(mkdtemp(dir=self.workspace.name))
+        self.load(lambda: demo(folder))
 
     def open(self) -> None:
         path = filedialog.askopenfilename(filetypes=[("MCAP", "*.mcap")])
@@ -57,7 +59,8 @@ class Inspector:
             return
         try:
             window = self.recording.seek(int(self.position.get()))
-        except (SensorlakeError, ValueError) as error:
+        except (SensorlakeError, ValueError, OSError) as error:
+            self.table.delete(*self.table.get_children())
             self.status.set(str(error))
             return
         self.show(window)
@@ -80,9 +83,29 @@ COUNT_ROWS = 10
 
 def main() -> int:
     root = tk.Tk()
-    Inspector(root)
-    root.mainloop()
-    return 0
+    inspector = Inspector(root)
+    try:
+        if sys.argv[1:] == ["--smoke-test"]:
+            root.update()
+            recording = demo(Path(inspector.workspace.name))
+            inspector.load(lambda: recording)
+            inspector.position.set(42200)
+            inspector.seek()
+            root.update()
+            rows = inspector.table.get_children()
+            valid = (
+                root.winfo_viewable()
+                and len(rows) == COUNT_ROWS
+                and inspector.table.set(rows[0], "/camera") == "missing"
+                and "decoded chunks [42]" in inspector.status.get()
+                and recording.seek(42200).report["io"]["recording_bytes_read"] < recording.size // 4
+            )
+            root.destroy()
+            return 0 if valid else 1
+        root.mainloop()
+        return 0
+    finally:
+        inspector.workspace.cleanup()
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
 - Use this repository's own ignored .env. Keep the CPU fixture runnable without paid services.
 - Verify failure handling, clean install, packaging and online CPU execution. Record commands and gaps in PROGRESS.md.
 ## Current state
-- Desktop inspector in `src/sensorlake` over the Rust CLI; web viewer retired. `scripts/package.py` builds a platform wheel bundling the release CLI; clean install verified on Windows. Evidence and next gate in PROGRESS.md.
+- The Tk desktop and Python SDK use the Rust CLI. The web viewer is retired. Build the host CLI ZIP and wheel with `python scripts/package.py --smoke` (headless Linux requires xvfb-run -a). See USAGE.md for installation and PROGRESS.md for Windows evidence and pending platform runs.
 ## Purpose
 Robotics teams spend substantial effort decoding and aligning asynchronous recordings for training data. SensorLake serves researchers and infrastructure teams with temporal queries that extract aligned windows while avoiding unnecessary decoding.
 ## Required release

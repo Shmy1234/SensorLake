@@ -9,7 +9,7 @@ description = "Decode-aware temporal queries over multimodal robot recordings."
 requires-python = ">=3.11"
 dependencies = ["pyarrow>=17"]
 
-[project.scripts]
+[project.gui-scripts]
 sensorlake-desktop = "sensorlake.app:main"
 
 [project.optional-dependencies]
