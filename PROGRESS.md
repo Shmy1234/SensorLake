@@ -11,13 +11,14 @@ Release readiness on `work/release-readiness` (2026-12-12): Desktop + CLI. Stand
 - Not run this session: `cargo test`/clippy (Rust unchanged), acceptance suite (needs release build), `./verify` under WSL (no cargo/ruff there).
 
 ## Next gate
-Record `cargo test --locked` and `pytest acceptance` results; build wheels for other platforms in CI; signed installer.
+Run clippy and `./verify --full` in the devcontainer; build wheels for other platforms in CI; signed installer.
 
 ## Done (packaging and SDK)
 - `sensorlake.query(recording, spec)` returns the Arrow table and the CLI report; desktop seek uses it. Tests: valid query (5 rows, chunk [0]) and rejected spec.
 - `scripts/package.py` stages `src`, `pyproject.toml`, `setup.py`, README and `target/release/sensorlake.exe` in a temporary folder and runs `pip wheel` there; no repo folder is deleted or written except `dist/` (ignored). `setup.py` marks the distribution platform-specific: `sensorlake-0.0.0-cp311-cp311-win_amd64.whl`, not a universal tag.
 - Clean install (fresh venv outside the repo, `python -I`): binary resolved from `site-packages/sensorlake/bin`, `sensorlake-desktop.exe` entry point present. Simulated demo seek at 42.2 s: camera missing, chunk [42], 195,516 of 17,492,528 bytes read. Failures: seek 59501 ms ValueError; absent file SensorlakeError; period_ns 0 SensorlakeError "period_ns must be positive".
 - Repo tests: `pytest tests -q` 9 passed; ruff, format, mypy strict pass.
+- `cargo test --locked -j1`: 83 passed, 0 failed. `pytest acceptance -q` (release CLI, independent mcap reader reference): 29 passed.
 - Limitations: one wheel per platform and Python minor version (built only for CPython 3.11 win_amd64); Linux/macOS wheels unbuilt; no code signing; the desktop needs Tk from the Python install.
 
 ## History
