@@ -3,7 +3,6 @@ import type { QuerySpec } from "./planner";
 import type { BenchCase, Overview } from "./types";
 
 export type View = "overview" | "query" | "replay" | "benchmarks";
-export type Theme = "dark" | "light";
 
 export interface WindowSettings {
   start: number;
@@ -25,15 +24,6 @@ export const VIEW_LABELS: Record<View, string> = {
 export function parseView(params: URLSearchParams): View {
   const value = params.get("view");
   return value === "query" || value === "replay" || value === "benchmarks" ? value : "overview";
-}
-
-export function parseTheme(params: URLSearchParams, fallback: Theme = "dark"): Theme {
-  const theme = params.get("theme");
-  return theme === "light" || theme === "dark" ? theme : fallback;
-}
-
-export function toggleTheme(theme: Theme): Theme {
-  return theme === "dark" ? "light" : "dark";
 }
 
 export function parseSettings(params: URLSearchParams, duration: number): WindowSettings {

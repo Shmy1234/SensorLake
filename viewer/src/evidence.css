@@ -1,11 +1,12 @@
 .table-scroll { overflow-x: auto; }
 .table-scroll:focus-visible { outline-offset: -3px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-thead { background: var(--surface-raised); color: var(--text-secondary); }
+thead { background: var(--surface-raised); color: var(--text-muted); }
 th, td { padding: 10px 12px; min-height: 41px; text-align: end; }
 th:first-child, td:first-child { padding-inline-start: 20px; text-align: start; }
 th:last-child, td:last-child { padding-inline-end: 20px; }
 th { font-weight: 600; }
+thead th { font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 tbody tr { border-top: 1px solid var(--border); }
 .topic-result small { display: none; }
@@ -19,7 +20,7 @@ tbody tr { border-top: 1px solid var(--border); }
   flex-wrap: wrap;
   gap: 3px 16px;
   border-top: 1px solid var(--border);
-  padding: 10px 20px 0;
+  padding: 10px 18px 0;
   color: var(--text-secondary);
   font-size: 13px;
 }
@@ -46,7 +47,7 @@ tbody tr { border-top: 1px solid var(--border); }
 .latency-row small { color: var(--text-secondary); font-size: 12px; }
 .latency-track { background: var(--surface-inset); height: 10px; }
 .latency-track > div { height: 100%; }
-.latency-track .indexed { background: var(--camera); }
+.latency-track .indexed { background: var(--brand); }
 .latency-track .naive { background: var(--border-strong); }
 .speedup {
   display: grid;
@@ -57,8 +58,7 @@ tbody tr { border-top: 1px solid var(--border); }
 }
 .speedup strong {
   color: var(--brand);
-  font: 600 clamp(26px, 3.4vw, 42px)/1.1 var(--mono);
-  letter-spacing: -.05em;
+  font: 600 clamp(26px, 3vw, 36px)/1.1 var(--mono);
 }
 .speedup small { color: var(--text-secondary); }
 .benchmark-summary-footer {
@@ -80,7 +80,7 @@ tbody tr { border-top: 1px solid var(--border); }
   gap: 12px;
   padding: 12px 16px;
   border-inline-start: 2px solid var(--brand);
-  background: var(--brand-subtle);
+  background: var(--surface);
   color: var(--text-secondary);
   font-size: 14px;
 }

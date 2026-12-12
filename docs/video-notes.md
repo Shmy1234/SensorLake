@@ -8,7 +8,7 @@ From a clean clone with Rust and Node.js 22.12+:
 node demo.mjs
 ```
 
-This builds the release CLI, generates the seed 7 recording, indexes it, runs the reference query, records the chunk replay, runs the benchmark and opens `http://127.0.0.1:5173`. For a quick start from the checked-in JSON, use `node demo.mjs --viewer-only`. Record at 1440 px wide in the dark theme.
+This builds the release CLI, generates the seed 7 recording, indexes it, runs the reference query, records the chunk replay, runs the benchmark and opens `http://127.0.0.1:5173`. For a quick start from the checked-in JSON, use `node demo.mjs --viewer-only`. Record at 1440 px wide.
 
 ## Click path
 

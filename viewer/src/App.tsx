@@ -13,12 +13,9 @@ import {
   clampWindowUpdate,
   firstDropoutStart,
   parseSettings,
-  parseTheme,
   parseView,
-  toggleTheme,
   VIEW_LABELS,
   VIEWS,
-  type Theme,
   type View,
 } from "./state";
 import type { Bench, Overview } from "./types";
@@ -26,10 +23,10 @@ import type { Bench, Overview } from "./types";
 type Dataset = { overview: Overview; bench: Bench };
 type LoadState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: Dataset };
 const titles: Record<View, [string, string]> = {
-  overview: ["Recording overview", "Inspect asynchronous sensor tracks and see what the index selects for a query."],
-  query: ["Plan an aligned window", "Adjust the window, inspect missing and reused samples, then export a spec for the Rust CLI."],
+  overview: ["Recording inspector", "Inspect generated sensor streams and the MCAP chunks selected by the index."],
+  query: ["Aligned window query", "Preview alignment and export the query spec for the Rust CLI."],
   replay: ["Chunk reads across a dropout", "Recorded Rust CLI queries step a short window through the generated camera gap."],
-  benchmarks: ["The cost of a window", "Selective decoding, measured against a full-recording scan."],
+  benchmarks: ["Query benchmarks", "Selective decoding, measured against a full-recording scan."],
 };
 
 export function WorkspaceTabs({ view, change }: { view: View; change: (view: View) => void }) {
@@ -49,7 +46,6 @@ export function WorkspaceTabs({ view, change }: { view: View; change: (view: Vie
             type="button" role="tab" aria-selected={view === item} aria-controls={panelId(item)}
             tabIndex={view === item ? 0 : -1} className="nav-item" onClick={() => change(item)}
             onKeyDown={(event) => handleKeyDown(item, event)}>
-            <Icon name={item === "benchmarks" ? "bench" : item} size={16} />
             {VIEW_LABELS[item]}
           </button>
         ))}
@@ -62,8 +58,7 @@ export function LoadingState() {
   return (
     <div role="status" aria-live="polite" className="loading-state">
       <span>Loading generated recording and measured results…</span>
-      <div className="skeleton stats-skeleton" />
-      <div className="skeleton timeline-skeleton" />
+      <div className="timeline-skeleton" aria-hidden="true">{[0, 1, 2, 3].map((lane) => <div key={lane} />)}</div>
     </div>
   );
 }
@@ -97,9 +92,9 @@ function Metrics({ overview, duration }: { overview: Overview; duration: number 
     [bytes(overview.index_bytes), "Temporal index", `${(overview.index_bytes / Math.max(1, overview.recording_bytes) * 100).toFixed(2)}% of recording · measured`],
   ];
   return (
-    <dl className="metric-grid">
+    <dl className="recording-log" aria-label="Recording metadata">
       {items.map(([value, label, detail]) => (
-        <div className="metric" key={label}>
+        <div className="recording-field" key={label}>
           <dt>{label}</dt>
           <dd><strong>{value}</strong><small>{detail}</small></dd>
         </div>
@@ -141,13 +136,13 @@ function Inspector({ data, view, openBenchmarks, notify }: { data: Dataset; view
   if (view === "replay") return <Replay overview={overview} />;
   return (
     <div className="section-stack">
-      <Metrics overview={overview} duration={duration} />
       <div className="inspector-grid">
         <Timeline overview={overview} start={settings.start} span={settings.span} duration={duration}
           corrected={settings.corrected} touched={result.touchedChunks} />
         <QueryControls settings={settings} duration={duration} update={update} exportQuery={exportQuery} dropout={dropout} />
         <QueryResults result={result} />
       </div>
+      <Metrics overview={overview} duration={duration} />
       {view === "overview" ? <BenchmarkSummary bench={data.bench} expand={openBenchmarks} /> : (
         <section className="panel" aria-labelledby="query-export-title">
           <div className="panel-heading">
@@ -165,8 +160,6 @@ function Inspector({ data, view, openBenchmarks, notify }: { data: Dataset; view
 export default function App() {
   const params = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
   const [view, setView] = useState<View>(() => parseView(params));
-  const [theme, setTheme] = useState<Theme>(() => parseTheme(params,
-    typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [retry, setRetry] = useState(0);
   const [message, setMessage] = useState("");
@@ -186,10 +179,11 @@ export default function App() {
   }, [retry]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    const search = applySearchParams(location.search, { view, theme });
+    const params = new URLSearchParams(location.search);
+    params.delete("theme");
+    const search = applySearchParams(params.toString(), { view });
     history.replaceState(null, "", `${location.pathname}${search}${location.hash}`);
-  }, [view, theme]);
+  }, [view]);
 
   useEffect(() => {
     if (focusHeading.current) {
@@ -226,20 +220,16 @@ export default function App() {
             <button type="button" className="secondary share-button" onClick={share} aria-label="Share view">
               <Icon name="link" size={16} /><span>Share view</span>
             </button>
-            <button type="button" className="icon-button" onClick={() => setTheme(toggleTheme)}
-              aria-label={`Switch to ${toggleTheme(theme)} mode`} aria-pressed={theme === "light"}>
-              <Icon name={theme === "dark" ? "sun" : "moon"} />
-            </button>
           </div>
         </div>
       </header>
       <main id="main" className="frame" tabIndex={-1}>
         <div className="page-heading">
           <div>
+            <span className="dataset-status">Generated MCAP</span>
             <h1 ref={heading} tabIndex={-1}>{titles[view][0]}</h1>
             <p>{titles[view][1]}</p>
           </div>
-          <span className="dataset-status"><span className="status-dot" aria-hidden="true" />Generated dataset</span>
         </div>
         <div className="notification" role="status" aria-live="polite" aria-atomic="true">
           {message && <><span>{message}</span><button type="button" onClick={() => setMessage("")} aria-label="Dismiss notification">×</button></>}

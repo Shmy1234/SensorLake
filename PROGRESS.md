@@ -1,6 +1,16 @@
 # PROGRESS
 
 ## Current goal
+Design v5 viewer redesign on `design/v5` branched from `origin/main` (2026-12-12).
+
+## Done (design v5)
+- One fixed survey palette in `viewer/src/tokens.css` (ground `#24231e`, surface `#302e26`, accent `#e1a95f`); the dark/light toggle, `theme` URL parameter and `prefers-color-scheme` branch are removed. Contrast is checked in `viewer/src/state.test.ts`.
+- Editor-style timeline: track headers with per-topic signal edge, one shared ruler with minor ticks, a single query window spanning every track, and an MCAP chunk lane. At 390 px a topic picker shows one track at a time with the window drawn on it.
+- Recording metadata moved under the alignment preview as a ruled log; tabs are text with an underline; replay window motion shortened to 200 ms with an instant reduced-motion path.
+- `npm --prefix viewer test`: PASS (5 files, 35 tests). `npm --prefix viewer run build`: PASS. `./verify --fast`: PASS.
+- Chrome Playwright on `vite preview`: 0 px horizontal overflow and 0 console errors for overview, query, replay and benchmarks at 1440x900 and 390x844. Screenshots in `docs/images/`. axe-core was not rerun on this layout.
+
+## Previous goal
 v4 video-focus pass on `agent/v4-polish` branched from `origin/main` (2026-12-11).
 
 ## Done (v4)
