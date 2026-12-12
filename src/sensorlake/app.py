@@ -1,4 +1,5 @@
 import sys
+import time
 import tkinter as tk
 from collections.abc import Callable
 from pathlib import Path
@@ -91,17 +92,26 @@ def main() -> int:
             inspector.load(lambda: recording)
             inspector.position.set(42200)
             inspector.seek()
+            deadline = time.monotonic() + 10
             root.update()
+            while not root.winfo_viewable() and time.monotonic() < deadline:
+                time.sleep(0.05)
+                root.update()
             rows = inspector.table.get_children()
-            valid = (
-                root.winfo_viewable()
-                and len(rows) == COUNT_ROWS
-                and inspector.table.set(rows[0], "/camera") == "missing"
-                and "decoded chunks [42]" in inspector.status.get()
-                and recording.seek(42200).report["io"]["recording_bytes_read"] < recording.size // 4
-            )
+            checks = {
+                "window viewable": bool(root.winfo_viewable()),
+                "row count": len(rows) == COUNT_ROWS,
+                "camera gap": bool(rows) and inspector.table.set(rows[0], "/camera") == "missing",
+                "decoded chunk": "decoded chunks [42]" in inspector.status.get(),
+                "selective read": recording.seek(42200).report["io"]["recording_bytes_read"]
+                < recording.size // 4,
+            }
+            failed = [name for name, ok in checks.items() if not ok]
+            if failed:
+                print("smoke test failed: " + ", ".join(failed), file=sys.stderr)
+                print("status: " + inspector.status.get(), file=sys.stderr)
             root.destroy()
-            return 0 if valid else 1
+            return 1 if failed else 0
         root.mainloop()
         return 0
     finally:

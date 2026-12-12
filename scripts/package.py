@@ -107,9 +107,22 @@ def smoke(folder: Path, wheel: Path) -> None:
     python = scripts / ("python.exe" if sys.platform == "win32" else "python")
     execute(str(python), "-m", "pip", "install", str(wheel), "pyarrow==26.0.1", cwd=folder)
     execute(str(scripts / NAME), "inspect", "sample.mcap", "--out", "inspection.json", cwd=folder)
-    execute(
-        str(scripts / NAME.replace("sensorlake", "sensorlake-desktop")), "--smoke-test", cwd=folder
-    )
+    desktop = str(scripts / NAME.replace("sensorlake", "sensorlake-desktop"))
+    try:
+        execute(desktop, "--smoke-test", cwd=folder)
+    except subprocess.CalledProcessError:
+        subprocess.run(
+            [
+                str(python),
+                "-c",
+                "import sys; from sensorlake.app import main; sys.exit(main())",
+                "--smoke-test",
+            ],
+            check=False,
+            cwd=folder,
+            timeout=1200,
+        )
+        raise
 
 
 def main() -> None:
