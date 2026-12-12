@@ -4,6 +4,7 @@ import { estimate } from "./estimate";
 import { Timeline } from "./Timeline";
 import { QueryControls, QueryResults, type WindowSettings } from "./QueryPanel";
 import { BenchmarkSummary, Benchmarks } from "./Benchmarks";
+import { Replay } from "./Replay";
 import { Icon } from "./icons";
 import { nextTabView, panelId, tabId } from "./navigation";
 import {
@@ -27,6 +28,7 @@ type LoadState = { kind: "loading" } | { kind: "error"; message: string } | { ki
 const titles: Record<View, [string, string]> = {
   overview: ["Recording overview", "Inspect asynchronous sensor tracks and see what the index selects for a query."],
   query: ["Plan an aligned window", "Adjust the window, inspect missing and reused samples, then export a spec for the Rust CLI."],
+  replay: ["Chunk reads across a dropout", "Recorded Rust CLI queries step a short window through the generated camera gap."],
   benchmarks: ["The cost of a window", "Selective decoding, measured against a full-recording scan."],
 };
 
@@ -136,6 +138,7 @@ function Inspector({ data, view, openBenchmarks, notify }: { data: Dataset; view
   };
   if (!overview.topics.length) return <EmptyRecordingState reload={() => location.reload()} />;
   if (view === "benchmarks") return <Benchmarks bench={data.bench} />;
+  if (view === "replay") return <Replay overview={overview} />;
   return (
     <div className="section-stack">
       <Metrics overview={overview} duration={duration} />

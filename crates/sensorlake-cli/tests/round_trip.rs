@@ -74,7 +74,37 @@ fn generate_index_and_query_round_trip() -> Check {
     let report: serde_json::Value =
         serde_json::from_slice(&std::fs::read(directory.join("report.json"))?)?;
     assert_eq!(report["rows"], 5);
+    assert!(report.get("decoded_chunks").is_none());
     assert!(directory.join("out.arrow").exists());
+    let traced = sensorlake(&[
+        "query",
+        &path(&directory, "rec.mcap"),
+        "--spec",
+        &path(&directory, "spec.json"),
+        "--out",
+        &path(&directory, "traced.arrow"),
+        "--report",
+        &path(&directory, "traced.json"),
+        "--include-chunks",
+    ])?;
+    assert!(
+        traced.status.success(),
+        "{}",
+        String::from_utf8_lossy(&traced.stderr)
+    );
+    let mut trace: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(directory.join("traced.json"))?)?;
+    assert_eq!(
+        trace
+            .as_object_mut()
+            .and_then(|report| report.remove("decoded_chunks")),
+        Some(serde_json::json!([4]))
+    );
+    assert_eq!(trace, report);
+    assert_eq!(
+        std::fs::read(directory.join("traced.arrow"))?,
+        std::fs::read(directory.join("out.arrow"))?
+    );
     Ok(())
 }
 

@@ -10,6 +10,7 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
     link: "M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2 M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2",
     check: "M5 12l4 4L19 6",
     wave: "M2 12h3l3-8 4 16 4-12 3 4h3",
+    replay: "M7 4l12 8-12 8z",
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] ?? paths.wave} /></svg>;
 }

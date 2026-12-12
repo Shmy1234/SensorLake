@@ -9,7 +9,9 @@ This repository contains a working Rust query engine and a React inspector. All 
 ![Dark recording overview with topic timelines, a selected window, estimated alignment coverage, and measured latency comparison](docs/images/overview-dark.png)
 
 <details>
-<summary>More views: light-mode benchmarks and 375px mobile layout</summary>
+<summary>More views: chunk replay, light-mode benchmarks and 375px mobile layout</summary>
+
+![Chunk replay stepping a 0.5 s query window through the generated camera dropout, with the MCAP chunks the Rust CLI decoded and skipped](docs/images/replay-dark.png)
 
 ![Light-mode benchmarks comparing indexed query latency, decompression share, and IMU offset sweep](docs/images/benchmarks-light.png)
 
@@ -34,13 +36,16 @@ In the inspector:
 1. Move the query window across the topic timelines.
 2. Jump to a generated dropout and inspect missing rows. Raise the output rate to see reused frames.
 3. Toggle known clock-offset correction; export the query spec from Query lab.
-4. Open Benchmarks to compare latency distributions, decompression and alignment error. Share view copies a URL containing the current settings.
+4. Open Chunk replay to step five recorded CLI queries through the camera dropout and see which chunks were decoded and skipped, with present, missing and reused rows per topic.
+5. Open Benchmarks to compare latency distributions, decompression and alignment error. Share view copies a URL containing the current settings.
 
 The browser estimates alignment from timestamps. Run an exported `query.json` through the CLI to decode payloads and measure actual I/O:
 
 ```sh
 cargo run --release --locked -p sensorlake-cli -- query artifacts/demo/seed7.mcap --spec query.json --out artifacts/demo/custom.arrow --report artifacts/demo/custom-report.json
 ```
+
+Add `--include-chunks` to list the decoded chunk indices in the report. The Chunk replay view is built from exactly that trace: `node demo.mjs --data-only` runs five 0.5 s queries at 20 Hz across the first generated camera dropout and writes `viewer/public/data/replay.json`. The viewer rejects a replay whose chunk sizes, row counts or recording fingerprint disagree with the overview.
 
 ## What is implemented
 
@@ -49,6 +54,7 @@ cargo run --release --locked -p sensorlake-cli -- query artifacts/demo/seed7.mca
 - Nearest alignment with earlier-sample tie breaking, bounded linear interpolation, per-topic offsets, explicit missing values and frame reuse.
 - Atomic Arrow IPC output plus a JSON I/O report; invalid requests, stale indexes and corrupt recordings have distinct exit codes.
 - Recording inspection, a full-decode baseline, repeated latency measurements and ground-truth alignment-error analysis.
+- A chunk replay of recorded CLI queries with play, pause, step, reset and a window slider; it pauses when hidden and stays static under reduced motion.
 - A static, dark-first inspector with light mode, keyboard controls, shareable query settings, loading/empty/error states and responsive layouts.
 
 ## Architecture
@@ -101,4 +107,4 @@ In the devcontainer, `./verify --fast` also runs Python and repository policy ch
 
 The Python SDK, public licensed recording and notebook are not implemented. Inputs support the encodings above; ROS 2 CDR, video codecs, clock-drift estimation, object storage and streaming are outside this demo. Offsets must be supplied; SensorLake does not infer them. Mixed-topic chunks are decompressed whole, and full-recording queries may be slower than a scan. Browser chunk estimates rely on timestamp bounds and do not replace measured CLI reports. The shipped benchmark covers one generated seed on one machine, not the multi-seed protocol in the spec. Peak memory and cold-cache performance are unmeasured.
 
-Desktop (1440 px dark and light) and mobile (375 px dark and light) views were rendered and inspected in Chrome via Playwright with axe-core: 0 axe violations, 0 horizontal overflow, and 0 console errors across Overview, Query lab, and Benchmarks. The UI includes ARIA tablist keyboard navigation, visible focus rings, WCAG AA-checked theme contrast, reduced-motion and forced-colors support, and scrollable benchmark tables.
+Desktop (1440 px dark and light) and mobile (375 px dark and light) views were rendered and inspected in Chrome via Playwright with axe-core: 0 axe violations, 0 horizontal overflow, and 0 console errors across Overview, Query lab, Chunk replay, and Benchmarks. The UI includes ARIA tablist keyboard navigation, visible focus rings, WCAG AA-checked theme contrast, reduced-motion and forced-colors support, and scrollable benchmark tables.

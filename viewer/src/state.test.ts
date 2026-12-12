@@ -53,6 +53,7 @@ describe("URL state sharing and theme helpers", () => {
   it("parses valid view and theme query parameters with safe fallbacks", () => {
     expect(parseView(new URLSearchParams("view=query"))).toBe("query");
     expect(parseView(new URLSearchParams("view=benchmarks"))).toBe("benchmarks");
+    expect(parseView(new URLSearchParams("view=replay"))).toBe("replay");
     expect(parseView(new URLSearchParams("view=unknown"))).toBe("overview");
     expect(parseTheme(new URLSearchParams("theme=light"))).toBe("light");
     expect(parseTheme(new URLSearchParams("theme=sepia"))).toBe("dark");
@@ -104,12 +105,13 @@ describe("URL state sharing and theme helpers", () => {
 });
 
 describe("keyboard tab navigation", () => {
-  it("moves across overview, query, and benchmarks tabs with wrapping", () => {
+  it("moves across overview, query, replay, and benchmarks tabs with wrapping", () => {
     expect(nextTabView("overview", "ArrowRight")).toBe("query");
-    expect(nextTabView("query", "ArrowDown")).toBe("benchmarks");
+    expect(nextTabView("query", "ArrowDown")).toBe("replay");
+    expect(nextTabView("replay", "ArrowRight")).toBe("benchmarks");
     expect(nextTabView("benchmarks", "ArrowRight")).toBe("overview");
     expect(nextTabView("overview", "ArrowLeft")).toBe("benchmarks");
-    expect(nextTabView("benchmarks", "ArrowUp")).toBe("query");
+    expect(nextTabView("benchmarks", "ArrowUp")).toBe("replay");
     expect(nextTabView("query", "Home")).toBe("overview");
     expect(nextTabView("overview", "End")).toBe("benchmarks");
     expect(nextTabView("overview", "Enter")).toBeNull();

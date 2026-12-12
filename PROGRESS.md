@@ -1,9 +1,28 @@
 # PROGRESS
 
 ## Current goal
-v3 design pass on `agent/v3-design` branched from `origin/main` (2026-12-11).
+v4 video-focus pass on `agent/v4-polish` branched from `origin/main` (2026-12-11).
 
-## Done
+## Done (v4)
+- `sensorlake query --include-chunks` adds the decoded chunk indices to the JSON report; the Arrow output and the rest of the report are byte-identical to a run without the flag (`round_trip` integration test).
+- `node demo.mjs --data-only` records five 0.5 s, 20 Hz queries across the first generated camera dropout into `viewer/public/data/replay.json` via `scripts/demo-replay.mjs`. Regenerating the five frames with the current release CLI reproduced the committed fixture byte for byte.
+- New Chunk replay view: recorded CLI chunk reads on a zoomed timeline with play, pause, step forward, reset and a window slider. It pauses when hidden or scrolled away and plays nothing under reduced motion. The viewer rejects replays whose chunk sizes, row counts or recording fingerprint disagree with the overview. Query lab keeps its labeled browser estimates for custom windows.
+- Fixed a regression from the fourth tab: the tab bar overflowed a 375 px screen by 29 px. Now 0 px at 320, 375 and 1440 px on every view.
+- Refreshed `docs/images/overview-dark.png`, `benchmarks-light.png`, `overview-mobile.png` and added `replay-dark.png`; README, `docs/inspector.md` and new `docs/video-notes.md` describe the replay and the on-camera numbers with sources.
+
+## Measured verification (v4)
+- `cargo fmt --all --check`, `cargo clippy --all-targets --locked -- -D warnings`: PASS.
+- `cargo test --locked`: PASS (83 passed, 0 failed).
+- `npm --prefix viewer test`: PASS (5 files, 36 tests). `npm --prefix viewer run build`: PASS.
+- `node --test scripts/demo.test.mjs`: PASS (4 tests, including README/demo-results parity with bench.json).
+- Chrome Playwright + axe-core against `node demo.mjs --viewer-only --no-open`: 16 combinations (Overview, Query lab, Chunk replay, Benchmarks at 1440 and 375 px, dark and light): 0 axe violations, 0 px horizontal overflow, 0 console errors. Replay transport checked: play advances, pause holds, step, slider End, Play again restarts, reduced motion disables Play, 404 and slow replay data show error and loading states.
+- `python scripts/guard.py docs`, `hygiene`, `diff --base origin/main`, `commits --base origin/main`: PASS.
+- `./verify` not run locally (broken `.venv` path on Windows, unchanged from v3); GitHub CI runs it.
+
+## Skipped under the owner's video-focus override
+- `.plans/desktop-feasibility.md` and any desktop shell, `docs/design/motion.md` and `docs/design/qa.md`, forced-colors and 200% zoom sweeps.
+
+## Done (v3)
 - Adopted the SensorLake semantic token system in `viewer/src/tokens.css` (deep graphite `#10151d` dark default, warm ivory `#f3f1eb` light theme honoring `prefers-color-scheme`, camera blue `#7daef1`, IMU violet `#b7a0f2`, lidar amber `#e6b86b`, OKLCH focus/selection progressive enhancement, and WCAG AA >= 4.5:1 / non-text >= 3:1 contrast verified in `viewer/src/state.test.ts`).
 - Split viewer styling into `viewer/src/styles.css`, `viewer/src/timeline.css`, and `viewer/src/evidence.css` with top workspace navigation, responsive 1440 px and 375 px layouts, reduced-motion guards, and forced-colors boundaries; updated `viewer/index.html` favicon to match the v3 palette.
 - Exposed `touchedChunks` from `viewer/src/estimate.ts` and added an MCAP chunk selection track to `viewer/src/Timeline.tsx` so users see estimated decoded vs skipped chunks alongside camera, IMU, and lidar tracks, clock offsets, and generated dropouts.
@@ -29,6 +48,6 @@ v3 design pass on `agent/v3-design` branched from `origin/main` (2026-12-11).
 - `cargo-deny`, cold-cache benchmarks, peak memory profiling, and multi-seed evaluation remain unrun.
 
 ## Next steps
-1. Wait for GitHub CI to pass on the `agent/v3-design` PR and merge into `main`.
-2. Sync refreshed captures into `Portfolio-2026` once project media sync runs.
+1. Merge the `agent/v4-polish` PR once GitHub CI is green.
+2. Sync refreshed captures, including `docs/images/replay-dark.png`, into `Portfolio-2026` once project media sync runs.
 3. Python SDK, licensed public sample recording, and notebook remain future milestones.

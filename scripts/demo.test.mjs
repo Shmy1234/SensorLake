@@ -91,7 +91,7 @@ test("demo.mjs --viewer-only --no-open serves HTTP 200 for dashboard and demo JS
     const html = await indexResponse.text();
     assert.match(html, /SensorLake viewer/i);
 
-    for (const fixture of ["/data/overview.json", "/data/bench.json", "/data/reference.json"]) {
+    for (const fixture of ["/data/overview.json", "/data/bench.json", "/data/reference.json", "/data/replay.json"]) {
       const response = await fetch(new URL(fixture, origin));
       assert.equal(response.status, 200, `expected 200 for ${fixture}`);
       const payload = await response.json();

@@ -44,6 +44,8 @@ enum Command {
         out: PathBuf,
         #[arg(long)]
         report: PathBuf,
+        #[arg(long, help = "Include decoded chunk indices in the JSON report")]
+        include_chunks: bool,
     },
     Inspect {
         recording: PathBuf,
@@ -83,7 +85,8 @@ fn main() -> ExitCode {
             spec,
             out,
             report,
-        } => commands::query(&recording, &spec, &out, &report),
+            include_chunks,
+        } => commands::query(&recording, &spec, &out, &report, include_chunks),
         Command::Inspect {
             recording,
             truth,

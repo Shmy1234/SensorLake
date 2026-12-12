@@ -369,7 +369,8 @@ input[type="range"] {
   .brand { font-size: 20px; gap: 8px; }
   .nav-list { gap: 2px; }
   .nav-item { padding-inline: 4px; min-height: 44px; font-size: 13px; gap: 5px; }
-  .nav-item svg { width: 15px; }
+  .nav-item { min-width: 0; text-align: center; }
+  .nav-item svg { display: none; }
   .share-button { width: 44px; padding: 0; }
   .share-button span { position: absolute; clip-path: inset(50%); }
   .icon-button { width: 44px; }

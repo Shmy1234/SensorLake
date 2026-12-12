@@ -85,12 +85,29 @@ fn read_spec(spec: &Path) -> Result<Query, Failure> {
     Query::parse(&bytes).map_err(|error| Failure::new(EXIT_INVALID_REQUEST, error))
 }
 
-pub fn query(recording: &Path, spec: &Path, out: &Path, report: &Path) -> Result<(), Failure> {
+pub fn query(
+    recording: &Path,
+    spec: &Path,
+    out: &Path,
+    report: &Path,
+    include_chunks: bool,
+) -> Result<(), Failure> {
     let request = read_spec(spec)?;
-    let output = store_query::run(recording, &request)?;
+    let (output, decoded_chunks) = if include_chunks {
+        let (output, chunks) = store_query::run_with_chunk_trace(recording, &request)?;
+        (output, Some(chunks))
+    } else {
+        (store_query::run(recording, &request)?, None)
+    };
     let table = ipc_bytes(&output.batch)?;
-    let summary = serde_json::to_vec_pretty(&output.report)
-        .map_err(|error| Failure::new(EXIT_RECORDING, error))?;
+    let summary = match decoded_chunks {
+        Some(chunks) => serde_json::to_value(&output.report).and_then(|mut report| {
+            report["decoded_chunks"] = serde_json::json!(chunks);
+            serde_json::to_vec_pretty(&report)
+        }),
+        None => serde_json::to_vec_pretty(&output.report),
+    }
+    .map_err(|error| Failure::new(EXIT_RECORDING, error))?;
     write_atomic(out, &table)?;
     write_atomic(report, &summary).map_err(|error| {
         let _ = fs::remove_file(out);
