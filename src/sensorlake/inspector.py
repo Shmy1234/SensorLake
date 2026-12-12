@@ -81,8 +81,7 @@ def query(recording: Path, spec: dict[str, Any]) -> tuple[pa.Table, dict[str, An
             "--include-chunks",
         )
         report = json.loads((work / "report.json").read_text())
-        with pa.memory_map(str(work / "out.arrow")) as source:
-            table = pa.ipc.open_file(source).read_all()
+        table = pa.ipc.open_file(pa.BufferReader((work / "out.arrow").read_bytes())).read_all()
     return table, report
 
 
