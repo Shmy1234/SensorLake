@@ -1,4 +1,4 @@
-import type { Bench, Overview } from "./types";
+import type { Bench, Overview, ReplayFrame } from "./types";
 import type { QuerySpec } from "./planner";
 
 function object(value: unknown): Record<string, unknown> {
@@ -72,14 +72,68 @@ export function parseBench(value: unknown): Bench {
   return data as unknown as Bench;
 }
 
+function whole(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function validateReplayReport(value: unknown, count: number, overview: Overview) {
+  const report = object(value);
+  const chunks = array(report.decoded_chunks);
+  const decoded = new Set(chunks);
+  if (decoded.size !== chunks.length || !chunks.every((index) => whole(index) && index < overview.chunks.length)) {
+    throw new Error("Invalid chunk indices in recorded query.");
+  }
+  const bytes = overview.chunks.reduce((sum, chunk, index) => sum + (decoded.has(index) ? chunk.uncompressed_size : 0), 0);
+  if (object(report.io).bytes_decompressed !== bytes) throw new Error("Recorded chunks do not match the decompression total.");
+  if (report.rows !== count) throw new Error("Recorded output row count does not match the query.");
+  const results = object(report.topics);
+  for (const { name } of overview.topics) {
+    const topic = object(results[name]);
+    const missing = array(topic.missing);
+    if (!whole(topic.present) || !whole(topic.reused) || topic.reused > topic.present ||
+        topic.present + missing.length !== count || new Set(missing).size !== missing.length ||
+        !missing.every((row) => whole(row) && row < count)) {
+      throw new Error("Invalid alignment counts in recorded query.");
+    }
+  }
+}
+
+export function parseReplay(value: unknown, overview: Overview): ReplayFrame[] {
+  const data = object(value);
+  const truth = overview.truth;
+  if (!truth || data.seed !== truth.seed || data.duration_ns !== truth.duration_ns || data.origin_ns !== overview.origin_ns ||
+      data.recording_bytes !== overview.recording_bytes || data.index_bytes !== overview.index_bytes) {
+    throw new Error("The query replay belongs to a different recording.");
+  }
+  const frames = array(data.frames);
+  if (frames.length < 2) throw new Error("No recorded query sequence was exported.");
+  let lastStart = -1;
+  for (const entry of frames) {
+    const frame = object(entry);
+    const { start_ns, period_ns, count } = object(frame.spec);
+    if (!whole(start_ns) || !whole(period_ns) || period_ns === 0 || !whole(count) || count === 0 ||
+        start_ns <= lastStart || start_ns + period_ns * count > truth.duration_ns) {
+      throw new Error("Invalid window in recorded query.");
+    }
+    validateReplayReport(frame.report, count, overview);
+    lastStart = start_ns;
+  }
+  return frames as ReplayFrame[];
+}
+
+async function fetchJson(name: string, signal: AbortSignal): Promise<unknown> {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`, { signal });
+  if (!response.ok) throw new Error(`Cannot load ${name}.json (HTTP ${response.status}). Run node demo.mjs --data-only from the repository root.`);
+  return response.json();
+}
+
 export async function loadData(signal: AbortSignal) {
-  const fetchJson = async (name: string) => {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`, { signal });
-    if (!response.ok) throw new Error(`Cannot load ${name}.json (HTTP ${response.status}). Run node demo.mjs --data-only from the repository root.`);
-    return response.json() as Promise<unknown>;
-  };
-  const [overview, bench] = await Promise.all([fetchJson("overview"), fetchJson("bench")]);
+  const [overview, bench] = await Promise.all([fetchJson("overview", signal), fetchJson("bench", signal)]);
   return { overview: parseOverview(overview), bench: parseBench(bench) };
+}
+
+export async function loadReplay(overview: Overview, signal: AbortSignal) {
+  return parseReplay(await fetchJson("replay", signal), overview);
 }
 
 export function initialWindow(params: URLSearchParams, duration: number) {

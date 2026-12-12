@@ -132,3 +132,11 @@ export interface ReferenceReport {
   spec: import("./planner").QuerySpec;
   report: { rows: number; topics: Record<string, TopicReport> };
 }
+
+export interface ReplayFrame {
+  spec: Pick<ReferenceReport["spec"], "start_ns" | "period_ns" | "count">;
+  report: ReferenceReport["report"] & {
+    decoded_chunks: number[];
+    io: Pick<Io, "bytes_decompressed">;
+  };
+}
