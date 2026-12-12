@@ -88,6 +88,7 @@ pub fn fetch(
     recording: &mut Recording,
     sidecar: &Sidecar,
     needed: &[(usize, Vec<usize>)],
+    mut on_chunk: impl FnMut(usize),
 ) -> Result<Fetched, StoreError> {
     let by_channel = sidecar.topic_of_channel();
     let mut fetched = Fetched {
@@ -99,13 +100,15 @@ pub fn fetch(
         counters: DecodeCounters::default(),
     };
     for (chunk_at, wanted) in group_by_chunk(sidecar, needed)? {
+        let chunk_at = usize::try_from(chunk_at).unwrap_or(usize::MAX);
         let entry = sidecar
             .chunks
-            .get(usize::try_from(chunk_at).unwrap_or(usize::MAX))
+            .get(chunk_at)
             .ok_or_else(|| StoreError::IndexStale("a sample names an unknown chunk".into()))?;
         let bytes = recording.read_chunk(entry)?;
         fetched.counters.bytes_decompressed += entry.uncompressed_size;
         collect_chunk(&bytes, &by_channel, wanted, &mut fetched)?;
+        on_chunk(chunk_at);
     }
     Ok(fetched)
 }
@@ -122,7 +125,7 @@ mod tests {
         let mut file = Recording::open(&path).unwrap();
         let sidecar = build(&mut file).unwrap();
         let before = file.bytes_read();
-        let fetched = fetch(&mut file, &sidecar, &[(1, vec![22, 23])]).unwrap();
+        let fetched = fetch(&mut file, &sidecar, &[(1, vec![22, 23])], |_| {}).unwrap();
         assert_eq!(fetched.payloads[1].payload(22).unwrap(), payload(1, 22));
         assert_eq!(fetched.payloads[1].payload(23).unwrap(), payload(1, 23));
         assert_eq!(fetched.counters.messages_decoded, 2);
@@ -139,7 +142,7 @@ mod tests {
         let path = write_to_temp("fetch-range", &recording(2, true).bytes);
         let mut file = Recording::open(&path).unwrap();
         let sidecar = build(&mut file).unwrap();
-        let error = fetch(&mut file, &sidecar, &[(0, vec![999])]).unwrap_err();
+        let error = fetch(&mut file, &sidecar, &[(0, vec![999])], |_| {}).unwrap_err();
         assert_eq!(error.exit_code(), 3);
     }
 }

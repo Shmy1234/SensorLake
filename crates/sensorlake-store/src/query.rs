@@ -102,6 +102,23 @@ fn io_report(recording: &Recording, index_bytes: u64, fetched: &Fetched) -> IoRe
 }
 
 pub fn run(recording_path: &Path, query: &Query) -> Result<QueryOutput, StoreError> {
+    run_with(recording_path, query, |_| {})
+}
+
+pub fn run_with_chunk_trace(
+    recording_path: &Path,
+    query: &Query,
+) -> Result<(QueryOutput, Vec<usize>), StoreError> {
+    let mut chunks = Vec::new();
+    let output = run_with(recording_path, query, |chunk| chunks.push(chunk))?;
+    Ok((output, chunks))
+}
+
+fn run_with(
+    recording_path: &Path,
+    query: &Query,
+    on_chunk: impl FnMut(usize),
+) -> Result<QueryOutput, StoreError> {
     let (sidecar, index_bytes) = load_sidecar(recording_path)?;
     query.check_topics(&sidecar.infos())?;
     let mut recording = Recording::open(recording_path)?;
@@ -117,7 +134,7 @@ pub fn run(recording_path: &Path, query: &Query) -> Result<QueryOutput, StoreErr
             )
         })
         .collect();
-    let fetched = fetch(&mut recording, &sidecar, &needed)?;
+    let fetched = fetch(&mut recording, &sidecar, &needed, on_chunk)?;
     let columns = planned
         .iter()
         .map(|topic| {
