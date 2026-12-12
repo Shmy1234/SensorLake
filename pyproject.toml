@@ -36,6 +36,7 @@ select = ["E", "F", "W", "I", "B", "UP", "C90", "BLE", "S", "PT", "SIM", "RET", 
 "acceptance/**" = ["S101", "S603", "S607", "PLR2004"]
 "tests/**" = ["S101", "PLR2004"]
 "src/sensorlake/inspector.py" = ["S603"]
+"scripts/package.py" = ["S603", "T201"]
 "scripts/guard.py" = ["C901", "PLR0911", "PLR0912", "PLR2004", "S603", "S607", "ARG005"]
 
 [tool.ruff.lint.mccabe]

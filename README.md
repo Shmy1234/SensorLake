@@ -79,7 +79,7 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e .
 .venv/Scripts/sensorlake-desktop
 ```
 
-Generate demo creates a **simulated** seeded recording, indexes it and opens it. Open recording takes an indexed `.mcap` plus its truth JSON. Each seek runs one CLI query for a 0.5 s window at 20 Hz across `/camera`, `/imu` and `/lidar` and shows per-row residuals in ms after known skew correction, `missing` rows, recording and index bytes read, and decoded chunk indices. Set `SENSORLAKE_BIN` to use a specific binary.
+Generate demo creates a **simulated** seeded recording, indexes it and opens it. Open recording takes an indexed `.mcap` plus its truth JSON. Each seek runs one CLI query for a 0.5 s window at 20 Hz across `/camera`, `/imu` and `/lidar` and shows per-row residuals in ms after known skew correction, `missing` rows, recording and index bytes read, and decoded chunk indices. Set `SENSORLAKE_BIN` to use a specific binary. `python scripts/package.py` builds a platform wheel in `dist/` that bundles the release CLI. From Python, `sensorlake.query(path, spec)` returns a pyarrow table and the I/O report.
 
 Custom queries run directly through the CLI:
 

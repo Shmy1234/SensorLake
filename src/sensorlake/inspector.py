@@ -30,6 +30,10 @@ def binary() -> str:
     configured = os.environ.get("SENSORLAKE_BIN")
     if configured:
         return configured
+    for name in ("sensorlake.exe", "sensorlake"):
+        bundled = Path(__file__).resolve().parent / "bin" / name
+        if bundled.is_file():
+            return str(bundled)
     root = Path(__file__).resolve().parents[2] / "target"
     for profile in ("release", "debug"):
         for name in ("sensorlake.exe", "sensorlake"):
@@ -46,6 +50,27 @@ def run(*arguments: str) -> None:
     process = subprocess.run([binary(), *arguments], capture_output=True, text=True, check=False)
     if process.returncode != 0:
         raise SensorlakeError(process.stderr.strip() or f"exit {process.returncode}")
+
+
+def query(recording: Path, spec: dict[str, Any]) -> tuple[pa.Table, dict[str, Any]]:
+    with TemporaryDirectory() as folder:
+        work = Path(folder)
+        (work / "spec.json").write_text(json.dumps(spec))
+        run(
+            "query",
+            str(recording),
+            "--spec",
+            str(work / "spec.json"),
+            "--out",
+            str(work / "out.arrow"),
+            "--report",
+            str(work / "report.json"),
+            "--include-chunks",
+        )
+        report = json.loads((work / "report.json").read_text())
+        with pa.memory_map(str(work / "out.arrow")) as source:
+            table = pa.ipc.open_file(source).read_all()
+    return table, report
 
 
 def residual(cell: dict[str, int] | None, row_ns: int, offset_ns: int) -> str:
@@ -89,24 +114,8 @@ class Recording:
             "count": COUNT,
             "topics": topics,
         }
-        with TemporaryDirectory() as folder:
-            work = Path(folder)
-            (work / "spec.json").write_text(json.dumps(spec))
-            run(
-                "query",
-                str(self.path),
-                "--spec",
-                str(work / "spec.json"),
-                "--out",
-                str(work / "out.arrow"),
-                "--report",
-                str(work / "report.json"),
-                "--include-chunks",
-            )
-            report = json.loads((work / "report.json").read_text())
-            with pa.memory_map(str(work / "out.arrow")) as source:
-                table = pa.ipc.open_file(source).read_all().to_pylist()
-        return Window(self._rows(table), report)
+        table, report = query(self.path, spec)
+        return Window(self._rows(table.to_pylist()), report)
 
     def _rows(self, table: list[dict[str, Any]]) -> list[tuple[str, ...]]:
         rows = []

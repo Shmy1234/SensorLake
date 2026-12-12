@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from sensorlake import Recording, SensorlakeError, demo, residual
+from sensorlake import Recording, SensorlakeError, demo, query, residual
 from sensorlake.app import Inspector
 
 EPOCH = 1_700_000_000_000_000_000
@@ -69,3 +69,22 @@ def test_desktop_window_shows_a_seek(recording: Recording) -> None:
         assert "decoded chunks" in inspector.status.get()
     finally:
         root.destroy()
+
+
+def test_sdk_query_returns_arrow_and_report(recording: Recording) -> None:
+    spec = {
+        "start_ns": recording.origin_ns,
+        "period_ns": 100_000_000,
+        "count": 5,
+        "topics": [{"topic": "/imu", "method": "nearest", "tolerance_ns": 5_000_000}],
+    }
+    table, report = query(recording.path, spec)
+    assert table.num_rows == 5
+    assert table.column_names == ["t_ns", "/imu"]
+    assert report["decoded_chunks"] == [0]
+
+
+def test_sdk_query_rejects_invalid_spec(recording: Recording) -> None:
+    spec = {"start_ns": 0, "period_ns": 0, "count": 1, "topics": []}
+    with pytest.raises(SensorlakeError):
+        query(recording.path, spec)
