@@ -442,6 +442,61 @@ def check_env_files(view: DiffView) -> list[str]:
     ]
 
 
+RETIRED_WEB_TESTS = {
+    "viewer/src/components.test.tsx": (
+        "2f561acbc17ebfdb8b318c64635044fe1dffa759",
+        "tests/test_inspector.py",
+        "test_desktop_window_shows_a_seek",
+    ),
+    "viewer/src/data.test.ts": (
+        "a79465bdd272e5d939b5cf574892555e2d653a36",
+        "tests/test_inspector.py",
+        "test_sdk_query_returns_arrow_and_report",
+    ),
+    "viewer/src/planner.test.ts": (
+        "92ffda56d221c68ac0f15caee83794a7edd3067b",
+        "tests/test_inspector.py",
+        "test_seek_into_camera_dropout_reads_selectively",
+    ),
+    "viewer/src/replay.test.ts": (
+        "4c698cf6a6d1f5d7e0e418ed2894bd23d3b49df8",
+        "tests/test_inspector.py",
+        "test_seek_outside_dropout_aligns_every_stream",
+    ),
+    "viewer/src/state.test.ts": (
+        "11664c9f14d5d3e8ec2fd9ac2433bc56e078de5a",
+        "tests/test_inspector.py",
+        "test_failed_seek_clears_previous_rows",
+    ),
+}
+
+
+def approved_web_retirement(view: DiffView, change: Change) -> bool:
+    if change.status != "D" or os.environ.get("GUARD_ALLOW_PROTECTED") != "1":
+        return False
+    entry = RETIRED_WEB_TESTS.get(change.path)
+    if not entry or change.old_path != change.path:
+        return False
+    original, replacement, test = entry
+    document = "docs/test-migration.md"
+    try:
+        if git("rev-parse", f"{view.merge_base}:{change.path}").strip() != original:
+            return False
+        git("ls-files", "--error-unmatch", document, replacement)
+        record = f"| `{change.path}` | `{replacement}::{test}` | "
+        notes = (ROOT / document).read_text(encoding="utf-8")
+        if not any(line.startswith(record) and line[len(record):].strip(" |") for line in notes.splitlines()):
+            return False
+        tree = ast.parse((ROOT / replacement).read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, subprocess.CalledProcessError):
+        return False
+    return any(
+        isinstance(node, ast.FunctionDef) and node.name == test
+        and any(isinstance(item, ast.Assert) for item in ast.walk(node))
+        for node in tree.body
+    )
+
+
 def check_test_counts(view: DiffView) -> list[str]:
     problems: list[str] = []
     for change in view.changes:
@@ -452,7 +507,7 @@ def check_test_counts(view: DiffView) -> list[str]:
         current = ROOT / change.path
         after = current.read_text(encoding="utf-8") if current.exists() else ""
         old_count, new_count = count_tests(before, suffix), count_tests(after, suffix)
-        if new_count < old_count:
+        if new_count < old_count and not approved_web_retirement(view, change):
             problems.append(f"test count fell in {change.path}: {old_count} -> {new_count}")
     return problems
 
