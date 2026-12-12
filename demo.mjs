@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
+import { writeReplay } from "./scripts/demo-replay.mjs";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const data = join(root, "viewer/public/data");
@@ -76,6 +77,15 @@ function generate() {
   run(binary, ["query", recording, "--spec", query, "--out", join(work, "result.arrow"), "--report", reportPath]);
   const report = JSON.parse(readFileSync(reportPath, "utf8"));
   writeFileSync(join(data, "reference.json"), JSON.stringify({ spec: { ...spec, start_ns: start }, report }, null, 2));
+  writeReplay({
+    overview: JSON.parse(readFileSync(join(data, "overview.json"), "utf8")),
+    topics: spec.topics,
+    work,
+    output: join(data, "replay.json"),
+    query: (specPath, arrowPath, tracePath) => run(binary, [
+      "query", recording, "--spec", specPath, "--out", arrowPath, "--report", tracePath, "--include-chunks",
+    ]),
+  });
   run(binary, ["bench", "--seed", "7", "--duration-s", "60", "--repeats", "30", "--positions", "3",
     "--work-dir", work, "--out", join(data, "bench.json")]);
   run(process.execPath, ["scripts/demo-results.mjs"]);

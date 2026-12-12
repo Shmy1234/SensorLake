@@ -1,0 +1,318 @@
+{
+  "seed": 7,
+  "duration_ns": 60000000000,
+  "origin_ns": "1700000000000000000",
+  "recording_bytes": 17492528,
+  "index_bytes": 91697,
+  "frames": [
+    {
+      "spec": {
+        "start_ns": 41500000000,
+        "period_ns": 50000000,
+        "count": 10,
+        "topics": [
+          {
+            "topic": "/camera",
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "offset_ns": -8732008
+          },
+          {
+            "topic": "/imu",
+            "method": "linear",
+            "tolerance_ns": 20000000,
+            "offset_ns": -38037771
+          },
+          {
+            "topic": "/lidar",
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "offset_ns": 18858742
+          }
+        ]
+      },
+      "report": {
+        "decoded_chunks": [
+          41,
+          42
+        ],
+        "io": {
+          "bytes_decompressed": 526893,
+          "index_bytes_read": 91697,
+          "messages_decoded": 23,
+          "payload_bytes_decoded": 155372,
+          "recording_bytes_read": 488493
+        },
+        "rows": 10,
+        "topics": {
+          "/camera": {
+            "missing": [],
+            "present": 10,
+            "reused": 2
+          },
+          "/imu": {
+            "missing": [],
+            "present": 10,
+            "reused": 0
+          },
+          "/lidar": {
+            "missing": [],
+            "present": 10,
+            "reused": 5
+          }
+        }
+      }
+    },
+    {
+      "spec": {
+        "start_ns": 41900000000,
+        "period_ns": 50000000,
+        "count": 10,
+        "topics": [
+          {
+            "topic": "/camera",
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "offset_ns": -8732008
+          },
+          {
+            "topic": "/imu",
+            "method": "linear",
+            "tolerance_ns": 20000000,
+            "offset_ns": -38037771
+          },
+          {
+            "topic": "/lidar",
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "offset_ns": 18858742
+          }
+        ]
+      },
+      "report": {
+        "decoded_chunks": [
+          41,
+          42
+        ],
+        "io": {
+          "bytes_decompressed": 526893,
+          "index_bytes_read": 91697,
+          "messages_decoded": 19,
+          "payload_bytes_decoded": 119458,
+          "recording_bytes_read": 488493
+        },
+        "rows": 10,
+        "topics": {
+          "/camera": {
+            "missing": [
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "present": 5,
+            "reused": 1
+          },
+          "/imu": {
+            "missing": [],
+            "present": 10,
+            "reused": 0
+          },
+          "/lidar": {
+            "missing": [],
+            "present": 10,
+            "reused": 5
+          }
+        }
+      }
+    },
+    {
+      "spec": {
+        "start_ns": 42200000000,
+        "period_ns": 50000000,
+        "count": 10,
+        "topics": [
+          {
+            "topic": "/camera",
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "offset_ns": -8732008
+          },
+          {
+            "topic": "/imu",
+            "method": "linear",
+            "tolerance_ns": 20000000,
+            "offset_ns": -38037771
+          },
+          {
+            "topic": "/lidar",
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "offset_ns": 18858742
+          }
+        ]
+      },
+      "report": {
+        "decoded_chunks": [
+          42
+        ],
+        "io": {
+          "bytes_decompressed": 209251,
+          "index_bytes_read": 91697,
+          "messages_decoded": 15,
+          "payload_bytes_decoded": 83412,
+          "recording_bytes_read": 195516
+        },
+        "rows": 10,
+        "topics": {
+          "/camera": {
+            "missing": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "present": 0,
+            "reused": 0
+          },
+          "/imu": {
+            "missing": [],
+            "present": 10,
+            "reused": 0
+          },
+          "/lidar": {
+            "missing": [],
+            "present": 10,
+            "reused": 5
+          }
+        }
+      }
+    },
+    {
+      "spec": {
+        "start_ns": 42750000000,
+        "period_ns": 50000000,
+        "count": 10,
+        "topics": [
+          {
+            "topic": "/camera",
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "offset_ns": -8732008
+          },
+          {
+            "topic": "/imu",
+            "method": "linear",
+            "tolerance_ns": 20000000,
+            "offset_ns": -38037771
+          },
+          {
+            "topic": "/lidar",
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "offset_ns": 18858742
+          }
+        ]
+      },
+      "report": {
+        "decoded_chunks": [
+          42,
+          43
+        ],
+        "io": {
+          "bytes_decompressed": 527170,
+          "index_bytes_read": 91697,
+          "messages_decoded": 21,
+          "payload_bytes_decoded": 144931,
+          "recording_bytes_read": 488797
+        },
+        "rows": 10,
+        "topics": {
+          "/camera": {
+            "missing": [
+              0,
+              1,
+              2
+            ],
+            "present": 7,
+            "reused": 2
+          },
+          "/imu": {
+            "missing": [],
+            "present": 10,
+            "reused": 0
+          },
+          "/lidar": {
+            "missing": [],
+            "present": 10,
+            "reused": 4
+          }
+        }
+      }
+    },
+    {
+      "spec": {
+        "start_ns": 43100000000,
+        "period_ns": 50000000,
+        "count": 10,
+        "topics": [
+          {
+            "topic": "/camera",
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "offset_ns": -8732008
+          },
+          {
+            "topic": "/imu",
+            "method": "linear",
+            "tolerance_ns": 20000000,
+            "offset_ns": -38037771
+          },
+          {
+            "topic": "/lidar",
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "offset_ns": 18858742
+          }
+        ]
+      },
+      "report": {
+        "decoded_chunks": [
+          43
+        ],
+        "io": {
+          "bytes_decompressed": 317919,
+          "index_bytes_read": 91697,
+          "messages_decoded": 23,
+          "payload_bytes_decoded": 155630,
+          "recording_bytes_read": 300104
+        },
+        "rows": 10,
+        "topics": {
+          "/camera": {
+            "missing": [],
+            "present": 10,
+            "reused": 2
+          },
+          "/imu": {
+            "missing": [],
+            "present": 10,
+            "reused": 0
+          },
+          "/lidar": {
+            "missing": [],
+            "present": 10,
+            "reused": 5
+          }
+        }
+      }
+    }
+  ]
+}
