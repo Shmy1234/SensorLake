@@ -15,4 +15,4 @@ Measured on generated data: seed 7, 60 s. windows/x86_64, 16 logical CPUs, relea
 | 10.0 | 5.827 | 11.626 | 53.157 | 18.57% | yes |
 | 59.9 | 0.050 | 74.443 | 66.985 | 100.00% | yes |
 
-All values are measured by the Rust CLI; fractions are derived from measured I/O counters. This is a single-seed demonstration, not the full evaluation protocol in docs/spec.md. The baseline shares alignment logic with the indexed engine; independent correctness belongs to the Python acceptance suite. Regenerate with `node demo.mjs --data-only`. Raw distributions, I/O counters, alignment errors and environment: [bench.json](../viewer/public/data/bench.json).
+All values are measured by the Rust CLI; fractions are derived from measured I/O counters. This is a single-seed demonstration, not the full evaluation protocol in docs/spec.md. The baseline shares alignment logic with the indexed engine; independent correctness belongs to the Python acceptance suite. Regenerate with `sensorlake bench` (see `sensorlake bench --help`). Raw distributions, I/O counters, alignment errors and environment: [bench.json](data/bench.json).

@@ -1,63 +1,15 @@
-# PROGRESS
+# SensorLake release readiness
 
-## Current goal
-Design v5 viewer redesign on `design/v5` branched from `origin/main` (2026-12-12).
+Local branch `work/release-readiness`, December 12, 2026. Desktop, CLI and Python SDK. The web viewer is retired. See [usage](USAGE.md) and [desktop coverage and dependency sources](docs/desktop.md).
 
-## Done (design v5)
-- One fixed survey palette in `viewer/src/tokens.css` (ground `#24231e`, surface `#302e26`, accent `#e1a95f`); the dark/light toggle, `theme` URL parameter and `prefers-color-scheme` branch are removed. Contrast is checked in `viewer/src/state.test.ts`.
-- Editor-style timeline: track headers with per-topic signal edge, one shared ruler with minor ticks, a single query window spanning every track, and an MCAP chunk lane. At 390 px a topic picker shows one track at a time with the window drawn on it.
-- Recording metadata moved under the alignment preview as a ruled log; tabs are text with an underline; replay window motion shortened to 200 ms with an instant reduced-motion path.
-- `npm --prefix viewer test`: PASS (5 files, 35 tests). `npm --prefix viewer run build`: PASS. `./verify --fast`: PASS.
-- Chrome Playwright on `vite preview`: 0 px horizontal overflow and 0 console errors for overview, query, replay and benchmarks at 1440x900 and 390x844. Screenshots in `docs/images/`. axe-core was not rerun on this layout.
+## Windows x64, CPython 3.11
 
-## Previous goal
-v4 video-focus pass on `agent/v4-polish` branched from `origin/main` (2026-12-11).
+- `python scripts/package.py --smoke` passed. Cargo built the locked release with one job. The CLI extracted from the ZIP generated and indexed a 10 s simulated recording. A fresh temporary environment installed the wheel and PyArrow 26.0.1 and inspected that recording. The GUI entry point opened a real Tk window, generated a 60 s demo and checked ten rows, missing camera data, chunk 42 and a read under one quarter of the recording at 42200 ms. The window closed on completion.
+- Both archives passed ZIP integrity checks and include usage and notices. Local outputs are in ignored `artifacts/release/`. The wheel installs console and GUI commands. It needs Tk and PyArrow. The independent CLI ZIP needs neither.
+- Git Bash `./verify --full` with GUARD_BASE=origin/main and CARGO_BUILD_JOBS=1 recorded evidence in `artifacts/verify/20261212T161507Z/`. Python passed 41 tests (12 SDK/desktop and 29 independent acceptance), Ruff format and lint, and strict mypy. Rust formatting and locked all-target Clippy with warnings denied passed. All 83 Rust tests passed. That run preceded the approved migration of the retired website tests.
+- After the approved [test migration](docs/test-migration.md), hosted verification on a190b6b failed Ruff formatting and line length. Formatting the guard preserved its Python syntax tree. The complete Windows verification passed with the approved protected changes enabled against origin/main. Evidence is in `artifacts/verify/20261212T212333Z/`.
 
-## Done (v4)
-- `sensorlake query --include-chunks` adds the decoded chunk indices to the JSON report; the Arrow output and the rest of the report are byte-identical to a run without the flag (`round_trip` integration test).
-- `node demo.mjs --data-only` records five 0.5 s, 20 Hz queries across the first generated camera dropout into `viewer/public/data/replay.json` via `scripts/demo-replay.mjs`. Regenerating the five frames with the current release CLI reproduced the committed fixture byte for byte.
-- New Chunk replay view: recorded CLI chunk reads on a zoomed timeline with play, pause, step forward, reset and a window slider. It pauses when hidden or scrolled away and plays nothing under reduced motion. The viewer rejects replays whose chunk sizes, row counts or recording fingerprint disagree with the overview. Query lab keeps its labeled browser estimates for custom windows.
-- Fixed a regression from the fourth tab: the tab bar overflowed a 375 px screen by 29 px. Now 0 px at 320, 375 and 1440 px on every view.
-- Refreshed `docs/images/overview-dark.png`, `benchmarks-light.png`, `overview-mobile.png` and added `replay-dark.png`; README, `docs/inspector.md` and new `docs/video-notes.md` describe the replay and the on-camera numbers with sources.
+## Remaining gates
 
-## Measured verification (v4)
-- `cargo fmt --all --check`, `cargo clippy --all-targets --locked -- -D warnings`: PASS.
-- `cargo test --locked`: PASS (83 passed, 0 failed).
-- `npm --prefix viewer test`: PASS (5 files, 36 tests). `npm --prefix viewer run build`: PASS.
-- `node --test scripts/demo.test.mjs`: PASS (4 tests, including README/demo-results parity with bench.json).
-- Chrome Playwright + axe-core against `node demo.mjs --viewer-only --no-open`: 16 combinations (Overview, Query lab, Chunk replay, Benchmarks at 1440 and 375 px, dark and light): 0 axe violations, 0 px horizontal overflow, 0 console errors. Replay transport checked: play advances, pause holds, step, slider End, Play again restarts, reduced motion disables Play, 404 and slow replay data show error and loading states.
-- `python scripts/guard.py docs`, `hygiene`, `diff --base origin/main`, `commits --base origin/main`: PASS.
-- `./verify` not run locally (broken `.venv` path on Windows, unchanged from v3); GitHub CI runs it.
-
-## Skipped under the owner's video-focus override
-- `.plans/desktop-feasibility.md` and any desktop shell, `docs/design/motion.md` and `docs/design/qa.md`, forced-colors and 200% zoom sweeps.
-
-## Done (v3)
-- Adopted the SensorLake semantic token system in `viewer/src/tokens.css` (deep graphite `#10151d` dark default, warm ivory `#f3f1eb` light theme honoring `prefers-color-scheme`, camera blue `#7daef1`, IMU violet `#b7a0f2`, lidar amber `#e6b86b`, OKLCH focus/selection progressive enhancement, and WCAG AA >= 4.5:1 / non-text >= 3:1 contrast verified in `viewer/src/state.test.ts`).
-- Split viewer styling into `viewer/src/styles.css`, `viewer/src/timeline.css`, and `viewer/src/evidence.css` with top workspace navigation, responsive 1440 px and 375 px layouts, reduced-motion guards, and forced-colors boundaries; updated `viewer/index.html` favicon to match the v3 palette.
-- Exposed `touchedChunks` from `viewer/src/estimate.ts` and added an MCAP chunk selection track to `viewer/src/Timeline.tsx` so users see estimated decoded vs skipped chunks alongside camera, IMU, and lidar tracks, clock offsets, and generated dropouts.
-- Redesigned the inspector layout in `viewer/src/App.tsx`, `viewer/src/Timeline.tsx`, `viewer/src/QueryPanel.tsx`, and `viewer/src/Benchmarks.tsx` to show the full 60 s recording timeline at 375 px phone width with zero horizontal scroll, place query controls ahead of the `ESTIMATED` alignment preview, keep measured benchmark results separately labeled (`Measured on generated data`) with the 59.9 s near-full counterexample surfaced in the Overview summary, and fix the duplicate landmark name on the scrollable benchmark table.
-- Expanded `viewer/src/state.test.ts` and `viewer/src/components.test.tsx` to cover `parseTheme` system fallback, updated semantic token contrast pairs, chunk selection rendering, near-full counterexample summary text, and unique table landmark labeling.
-- Verified the running app in Chrome via Playwright and `axe-core` across 10 combinations at 1440 px and 375 px in dark and light themes (`overview`, `query`, `benchmarks`) plus keyboard tab navigation (`ArrowRight`, `End`, `Home`), dropout jump, and theme toggle.
-- Refreshed `docs/images/overview-dark.png`, `docs/images/benchmarks-light.png`, and `docs/images/overview-mobile.png`, and updated `README.md` and `docs/inspector.md`.
-
-## Measured verification
-- `cargo fmt --all --check`: PASS.
-- `cargo clippy --all-targets --locked -- -D warnings`: PASS (zero warnings).
-- `cargo test --locked`: PASS (83 passed, 0 failed: 25 `sensorlake-core`, 10 `sensorlake-gen`, 34 `sensorlake-store`, 3 `sensorlake-cli` unit, 4 `inspect_and_bench`, 7 `round_trip`).
-- `npm --prefix viewer test`: PASS (4 files, 33 tests passed, 0 failed).
-- `npm --prefix viewer run build`: PASS (`tsc --noEmit && vite build`).
-- `node --test scripts/demo.test.mjs`: PASS (4 tests passed, 0 failed).
-- Chrome Playwright + `axe-core` against `node demo.mjs --viewer-only --no-open`: PASS across 10 combinations (`overview`, `query`, `benchmarks` at 1440 px dark/light; `overview` dark/light, `query` dark, `benchmarks` light at 375 px): 0 axe violations, 0 console/page errors, `scrollWidth === innerWidth` (0 px horizontal overflow) on every view, plus keyboard tab navigation, dropout jump, and theme toggle verified.
-- `python scripts/guard.py docs`, `hygiene`, `diff --base origin/main`, `commits --base origin/main`: PASS (with system Python 3.11; zero protected paths edited).
-- Existing measured benchmark fixtures (`viewer/public/data/bench.json`, seed 7, generated 60 s, release, windows/x86_64, 30 timed repeats per case, warm cache) remain unmodified and verified identical to `README.md` and `docs/demo-results.md` (2.0 s window: 2.921 ms indexed vs 48.821 ms full scan, 5.06% decompressed; 59.9 s window: 74.443 ms vs 66.985 ms, 100.00% decompressed; all 10 cases identical).
-
-## Skipped local Python checks and known limits
-- `./verify --fast` / `./verify --full`: skipped in PowerShell due to the pre-existing broken `.venv` Python path on Windows; Rust, viewer, Node, and `scripts/guard.py` checks were run directly instead, and GitHub CI runs the full workflow.
-- Python toolchain checks skipped locally: `ruff check`, `ruff format --check`, `mypy`, `pytest` unit tests, and `pytest acceptance/` (all require the container/repaired `.venv` Python environment; protected files `.venv`, `pyproject.toml`, `requirements-dev.txt`, `verify`, and `acceptance/**` were left untouched).
-- `cargo-deny`, cold-cache benchmarks, peak memory profiling, and multi-seed evaluation remain unrun.
-
-## Next steps
-1. Merge the `agent/v4-polish` PR once GitHub CI is green.
-2. Sync refreshed captures, including `docs/images/replay-dark.png`, into `Portfolio-2026` once project media sync runs.
-3. Python SDK, licensed public sample recording, and notebook remain future milestones.
+- The draft PR needs a fresh hosted check, including serial Linux, Windows and macOS distribution builds. Only Windows ran locally. Linux uses Xvfb. The desktop distribution is a platform wheel, with one build per host and CPython minor version.
+- All demo data are generated. Public recording rights, multi-seed evaluation, peak memory and cold-cache measurements remain open.
