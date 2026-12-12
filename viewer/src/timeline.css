@@ -108,6 +108,35 @@
 }
 .legend-window { border: 1px solid var(--focus-ring); background: var(--selection); }
 .legend-chunk { background: var(--brand); }
+.legend-skipped { background: var(--border-strong); }
+.replay-source { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.replay-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.replay-buttons [aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.replay-scrub {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex: 1 1 220px;
+  min-width: 0;
+  font-size: 13px;
+}
+.replay-scrub input { grid-column: 1 / -1; width: 100%; accent-color: var(--brand); }
+.replay-controls > p:not(.sr-only) { flex-basis: 100%; margin: 0; color: var(--text-secondary); font-size: 13px; }
+.replay-table th, .replay-table td { text-align: start; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .replay-scene .selection { transition: left 320ms cubic-bezier(0.2, 0, 0, 1), width 320ms cubic-bezier(0.2, 0, 0, 1); }
+  .replay-scene .chunk { transition: background-color 200ms ease 120ms; }
+}
 
 @media (max-width: 570px) {
   .timeline-inner { padding-top: 0; }
@@ -119,6 +148,7 @@
   .topic-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; padding-block: 7px; }
   .topic-row .track { grid-column: 1 / -1; grid-row: 2; height: 30px; }
   .topic-row .chunk-track { height: 22px; }
+  .replay-controls { padding-inline: 12px; }
   .topic-name small { font-size: 11px; margin-top: 2px; }
   .topic-count { font-size: 12px; }
   .topic-count small:first-child { display: inline; }
@@ -130,6 +160,6 @@
   .sample, .topic-name i, .topic-result i, .legend-sample { background: CanvasText; }
   .dropout, .legend-gap { border: 1px dotted CanvasText; }
   .selection, .legend-window { border-color: Highlight; }
-  .chunk, .legend-chunk { border-block: 1px dashed CanvasText; }
-  .chunk.touched { border-block: 2px solid Highlight; }
+  .chunk, .legend-skipped { border-block: 1px dashed CanvasText; }
+  .chunk.touched, .legend-chunk { border-block: 2px solid Highlight; }
 }

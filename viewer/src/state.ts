@@ -2,7 +2,7 @@ import { initialWindow } from "./data";
 import type { QuerySpec } from "./planner";
 import type { BenchCase, Overview } from "./types";
 
-export type View = "overview" | "query" | "benchmarks";
+export type View = "overview" | "query" | "replay" | "benchmarks";
 export type Theme = "dark" | "light";
 
 export interface WindowSettings {
@@ -13,17 +13,18 @@ export interface WindowSettings {
   tolerance: number;
 }
 
-export const VIEWS: readonly View[] = ["overview", "query", "benchmarks"];
+export const VIEWS: readonly View[] = ["overview", "query", "replay", "benchmarks"];
 
 export const VIEW_LABELS: Record<View, string> = {
   overview: "Overview",
   query: "Query lab",
+  replay: "Chunk replay",
   benchmarks: "Benchmarks",
 };
 
 export function parseView(params: URLSearchParams): View {
   const value = params.get("view");
-  return value === "query" || value === "benchmarks" ? value : "overview";
+  return value === "query" || value === "replay" || value === "benchmarks" ? value : "overview";
 }
 
 export function parseTheme(params: URLSearchParams, fallback: Theme = "dark"): Theme {
