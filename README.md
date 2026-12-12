@@ -10,7 +10,7 @@ Camera frames, IMU samples and point clouds arrive at different rates and on clo
 
 This repository contains a working Rust query engine and a React inspector. All demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
 
-![Dark recording overview with topic timelines, a selected window, estimated alignment coverage, and measured latency comparison](docs/images/overview-dark.png)
+![Recording overview with stacked topic tracks, an MCAP chunk lane, a selected window, estimated alignment coverage, and measured latency comparison](docs/images/overview-dark.png)
 
 ## Headline Performance & Verification Metrics
 
@@ -33,8 +33,8 @@ The full-decode baseline uses the same alignment logic as the indexed engine. Th
 | Temporal sidecar size | 89.5 KiB for a 16.68 MiB recording (0.52%) | Measured by `sensorlake inspect`; [overview.json](viewer/public/data/overview.json) |
 | Chunk replay | 1 to 2 of 61 chunks decoded per 0.5 s window at 20 Hz | Recorded Rust CLI queries with `--include-chunks`; [replay.json](viewer/public/data/replay.json) |
 | Camera gap | Missing rows: 0, 5, 10, 3, 0 over five replay windows | Recorded Rust CLI results; `node demo.mjs --data-only` |
-| Rust / viewer / launcher tests | 83 / 36 / 4 passing | Recorded verification; [PROGRESS.md](PROGRESS.md), commands below |
-| Browser audit | 0 axe violations, 0 horizontal overflow, 0 console errors across 16 view/size/theme combinations | Recorded Chrome + Playwright + axe-core checks; [PROGRESS.md](PROGRESS.md) |
+| Rust / viewer / launcher tests | 83 / 35 / 4 passing | Recorded verification; [PROGRESS.md](PROGRESS.md), commands below |
+| Browser check | 0 horizontal overflow, 0 console errors across 8 view/size combinations (1440 px and 390 px) | Recorded Chrome + Playwright check of the current layout; [PROGRESS.md](PROGRESS.md) |
 
 ## Key Engineering Highlights & Tradeoffs
 
@@ -105,9 +105,9 @@ Add `--include-chunks` to list the decoded chunk indices in the report. The Chun
 
 ![Chunk replay stepping a 0.5 s query window through the generated camera dropout, with the MCAP chunks the Rust CLI decoded and skipped](docs/images/replay-dark.png)
 
-![Light-mode benchmarks comparing indexed query latency, decompression share, and IMU offset sweep](docs/images/benchmarks-light.png)
+![Benchmarks comparing indexed query latency, decompression share, and IMU offset sweep](docs/images/benchmarks-light.png)
 
-![Mobile 375px dark recording overview with tabbed navigation and zero horizontal overflow](docs/images/overview-mobile.png)
+![Mobile 390 px recording overview showing one topic track at a time with the query window controls below](docs/images/overview-mobile.png)
 
 </details>
 
@@ -123,7 +123,7 @@ npm --prefix viewer run build
 node --test scripts/demo.test.mjs
 ```
 
-Recorded counts are 83 Rust tests, 36 viewer tests across 5 files, and 4 launcher/parity tests; they are historical verification, not a claim that every environment can run them unchanged. Repository guards: `python scripts/guard.py docs` and `python scripts/guard.py hygiene`.
+Recorded counts are 83 Rust tests, 35 viewer tests across 5 files, and 4 launcher/parity tests; they are historical verification, not a claim that every environment can run them unchanged. Repository guards: `python scripts/guard.py docs` and `python scripts/guard.py hygiene`.
 
 In the devcontainer, `./verify --fast` also runs Python and repository policy checks. `pytest --runxfail acceptance -q` exercises the human-owned pending acceptance tests without treating their implemented behavior as strict XPASS failures. See [PROGRESS.md](PROGRESS.md) for current measured checks and unavailable checks.
 
@@ -131,4 +131,4 @@ In the devcontainer, `./verify --fast` also runs Python and repository policy ch
 
 The Python SDK, public licensed recording and notebook are not implemented. Inputs support the encodings above; ROS 2 CDR, video codecs, clock-drift estimation, object storage and streaming are outside this demo. Offsets must be supplied; SensorLake does not infer them. Mixed-topic chunks are decompressed whole, and full-recording queries may be slower than a scan. Browser chunk estimates rely on timestamp bounds and do not replace measured CLI reports. The shipped benchmark covers one generated seed on one machine, not the multi-seed protocol in the spec. Peak memory and cold-cache performance are unmeasured.
 
-Desktop (1440 px dark and light) and mobile (375 px dark and light) views were rendered and inspected in Chrome via Playwright with axe-core: 0 axe violations, 0 horizontal overflow, and 0 console errors across Overview, Query lab, Chunk replay, and Benchmarks. The UI includes ARIA tablist keyboard navigation, visible focus rings, WCAG AA-checked theme contrast, reduced-motion and forced-colors support, and scrollable benchmark tables.
+The viewer ships one fixed palette. Desktop (1440 px) and mobile (390 px) views were rendered and inspected in Chrome via Playwright: 0 horizontal overflow and 0 console errors across Overview, Query lab, Chunk replay, and Benchmarks. An earlier layout passed axe-core with 0 violations; axe has not been rerun on the current layout. The UI includes ARIA tablist keyboard navigation, visible focus rings, WCAG AA-checked palette contrast, reduced-motion and forced-colors support, and scrollable benchmark tables.
