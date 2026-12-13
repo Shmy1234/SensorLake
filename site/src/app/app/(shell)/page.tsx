@@ -4,7 +4,7 @@ import { ArrowRight, Database, FolderOpen, PlayCircle, Sparkles } from "lucide-r
 import { getSessionContext } from "@/server/auth";
 import { ensureDbReady, schema } from "@/server/db";
 import { getAiUsageToday } from "@/server/ai/copilot";
-import { formatBytes, loadBenchmarks, loadRecordings } from "@/server/runs/data";
+import { bestWindow, formatBytes, loadBenchmarks, loadRecordings } from "@/server/runs/data";
 
 export default async function DashboardPage() {
   const session = await getSessionContext();
@@ -22,7 +22,7 @@ export default async function DashboardPage() {
   const usage = await getAiUsageToday(session.userId, session.isGuest);
   const recordings = loadRecordings();
   const bench = loadBenchmarks();
-  const shortCase = bench.cases.find((c) => c.window_s === 2.0) ?? bench.cases[0];
+  const { best: shortCase, percent } = bestWindow(bench);
 
   return (
     <div className="space-y-8">
@@ -70,13 +70,13 @@ export default async function DashboardPage() {
         </div>
 
         <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
-          <p className="text-xs text-[var(--secondary)]">2.0 s window speedup</p>
+          <p className="text-xs text-[var(--secondary)]">Best speedup ({shortCase.window_s} s window)</p>
           <p className="mt-1 font-display text-2xl font-semibold text-[var(--accent)]">
             {shortCase.speedup_median.toFixed(1)}x
           </p>
           <p className="mt-1 font-mono text-xs text-[var(--secondary)]">
             {shortCase.indexed.latency_ms.median.toFixed(2)} ms vs{" "}
-            {shortCase.naive.latency_ms.median.toFixed(2)} ms
+            {shortCase.naive.latency_ms.median.toFixed(2)} ms median. Identical output, {percent}% of full scan bytes decompressed.
           </p>
         </div>
 

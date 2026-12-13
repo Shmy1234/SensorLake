@@ -1,13 +1,13 @@
 import { LakeScenery } from "@/components/scenery/LakeScenery";
 import { GuestDemoButton } from "@/components/ui/GuestDemoButton";
 import { UseCaseCarousel, type UseCaseScenario } from "@/components/ui/UseCaseCarousel";
-import { formatBytes, loadBenchmarks, loadRecordings } from "@/server/runs/data";
+import { bestWindow, formatBytes, loadBenchmarks, loadRecordings } from "@/server/runs/data";
 
 export default function HomePage() {
   const recordings = loadRecordings();
   const bench = loadBenchmarks();
   const seed7 = recordings[0];
-  const shortCase = bench.cases.find((c) => c.window_s === 2.0) ?? bench.cases[0];
+  const { best: shortCase, percent } = bestWindow(bench);
   const fullCase = bench.cases.find((c) => c.window_s >= 59) ?? bench.cases[bench.cases.length - 1];
   const rawImu = bench.alignment.modes
     .find((m) => !m.offset_corrected)
@@ -19,9 +19,9 @@ export default function HomePage() {
   const scenarios: UseCaseScenario[] = [
     {
       id: "selective-window",
-      title: "Selective 2.0 s training window",
-      outcome: `Indexed query runs in ${shortCase.indexed.latency_ms.median.toFixed(2)} ms median vs ${shortCase.naive.latency_ms.median.toFixed(2)} ms full scan (${shortCase.speedup_median.toFixed(1)}x faster), decompressing 5.06% of the recording.`,
-      metricLabel: "2.0 s window speedup (seed 7)",
+      title: `Best speedup for a ${shortCase.window_s} s window`,
+      outcome: `Indexed query runs in ${shortCase.indexed.latency_ms.median.toFixed(2)} ms median vs ${shortCase.naive.latency_ms.median.toFixed(2)} ms full scan (${shortCase.speedup_median.toFixed(1)}x faster), with identical output and ${percent}% of the full scan?s decompressed bytes.`,
+      metricLabel: `Best of ${bench.cases.length} windows (seed 7)`,
       metricValue: `${shortCase.speedup_median.toFixed(1)}x median`,
       targetPath: "/app/benchmarks/bench-seed-7-60s",
       bars: [

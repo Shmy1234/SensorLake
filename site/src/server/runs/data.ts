@@ -195,6 +195,14 @@ export function loadRecordings(): RecordingRun[] {
   return cachedRecordings;
 }
 
+export function bestWindow({ cases }: BenchmarkData) {
+  const best = cases.filter((c) => c.identical).reduce((a, b) =>
+    a.speedup_median >= b.speedup_median ? a : b,
+  );
+  const percent = (100 * best.indexed.io.bytes_decompressed / best.naive.io.bytes_decompressed).toFixed(2);
+  return { best, percent };
+}
+
 export function loadBenchmarks(): BenchmarkData {
   if (!cachedBenchmarks) {
     cachedBenchmarks = JSON.parse(
