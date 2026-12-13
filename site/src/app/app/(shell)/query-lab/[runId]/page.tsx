@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { DesktopRun } from "@/components/ui/DesktopRun";
 import { QueryLabInteractive } from "@/components/ui/QueryLabInteractive";
 import { findQueryRun, loadRecordings } from "@/server/runs/data";
 
@@ -10,7 +10,7 @@ export default async function QueryLabDetailPage({
   const { runId } = await params;
   const match = findQueryRun(runId);
   if (!match) {
-    notFound();
+    return <DesktopRun runId={runId} feature="query-lab" />;
   }
   const recordings = loadRecordings();
   return (

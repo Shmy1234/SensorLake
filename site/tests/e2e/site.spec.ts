@@ -147,6 +147,18 @@ test.describe("SensorLake end-to-end", () => {
           },
         }),
       });
+      for (const feature of ["query-lab", "chunk-replay", "benchmarks"]) {
+        const response = await fetch("/api/device/push", {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${poll.accessToken}` },
+          body: JSON.stringify({
+            name: `Desktop ${feature}`, feature, runId: "desktop-test",
+            kind: feature === "benchmarks" ? "benchmark" : "query",
+            metadata: { feature },
+          }),
+        });
+        if (response.status !== 201) throw new Error(`Push failed for ${feature}`);
+      }
       return {
         approveOk: approveRes.ok,
         pollStatus: poll.status,
@@ -155,6 +167,10 @@ test.describe("SensorLake end-to-end", () => {
     });
     expect(deviceFlow).toEqual({ approveOk: true, pollStatus: "approved", pushStatus: 201 });
 
+    for (const feature of ["query-lab", "chunk-replay", "benchmarks"]) {
+      await page.goto(`/app/${feature}/desktop-test`);
+      await expect(page.getByRole("heading", { name: `Desktop ${feature}` })).toBeVisible();
+    }
     await page.goto("/app/recordings/desktop-seed-99-30s");
     await expect(page.getByRole("heading", { name: "Desktop seed 99 (30 s)" })).toBeVisible();
   });

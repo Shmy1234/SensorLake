@@ -70,6 +70,7 @@ export default async function DashboardPage() {
         </div>
 
         <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
+          {shortCase ? <>
           <p className="text-xs text-[var(--secondary)]">Best speedup ({shortCase.window_s} s window)</p>
           <p className="mt-1 font-display text-2xl font-semibold text-[var(--accent)]">
             {shortCase.speedup_median.toFixed(1)}x
@@ -78,6 +79,7 @@ export default async function DashboardPage() {
             {shortCase.indexed.latency_ms.median.toFixed(2)} ms vs{" "}
             {shortCase.naive.latency_ms.median.toFixed(2)} ms median. Identical output, {percent}% of full scan bytes decompressed.
           </p>
+          </> : <p>No matching benchmark outputs available.</p>}
         </div>
 
         <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">

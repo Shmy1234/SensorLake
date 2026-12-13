@@ -17,10 +17,10 @@ export default function HomePage() {
     ?.topics.find((t) => t.topic === "/imu");
 
   const scenarios: UseCaseScenario[] = [
-    {
+    ...(shortCase ? [{
       id: "selective-window",
       title: `Best speedup for a ${shortCase.window_s} s window`,
-      outcome: `Indexed query runs in ${shortCase.indexed.latency_ms.median.toFixed(2)} ms median vs ${shortCase.naive.latency_ms.median.toFixed(2)} ms full scan (${shortCase.speedup_median.toFixed(1)}x faster), with identical output and ${percent}% of the full scan?s decompressed bytes.`,
+      outcome: `Indexed query runs in ${shortCase.indexed.latency_ms.median.toFixed(2)} ms median vs ${shortCase.naive.latency_ms.median.toFixed(2)} ms full scan (${shortCase.speedup_median.toFixed(1)}x faster), with identical output and ${percent}% of the full scan's decompressed bytes.`,
       metricLabel: `Best of ${bench.cases.length} windows (seed 7)`,
       metricValue: `${shortCase.speedup_median.toFixed(1)}x median`,
       targetPath: "/app/benchmarks/bench-seed-7-60s",
@@ -29,7 +29,7 @@ export default function HomePage() {
         { label: "Full scan median (ms)", value: Number(shortCase.naive.latency_ms.median.toFixed(2)) },
         { label: "Near-full 59.9 s indexed (ms)", value: Number(fullCase.indexed.latency_ms.median.toFixed(2)) },
       ],
-    },
+    }] : []),
     {
       id: "sidecar-index",
       title: "Compact temporal sidecar",

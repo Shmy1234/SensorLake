@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bestWindow,
   findQueryRun,
   findRecording,
   formatBytes,
@@ -16,6 +17,14 @@ describe("run library data", () => {
     expect(recordings[0].id).toBe("rec-seed-7-60s");
     expect(recordings[0].inspect.chunks.length).toBeGreaterThan(50);
     expect(recordings[0].replay_windows.length).toBe(5);
+  });
+
+  it("reports only verified speedups and handles missing matches", () => {
+    const data = loadBenchmarks();
+    expect(bestWindow(data).best?.speedup_median.toFixed(1)).toBe("47.9");
+    const cases = data.cases.map((c) => ({ ...c, identical: false }));
+    expect(bestWindow({ ...data, cases }).best).toBeNull();
+    expect(bestWindow({ ...data, cases: [] }).best).toBeNull();
   });
 
   it("loads benchmark cases and alignment sweep", () => {

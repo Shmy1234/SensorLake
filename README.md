@@ -12,7 +12,7 @@ This repository contains a working Rust query engine, its CLI and a native deskt
 
 ## Headline Performance & Verification Metrics
 
-The best of [10 measured windows](site/data/runs/benchmarks.json) ran **47.9? faster** at the median. For the 0.5 s window starting at 58.453 s, the index decoded 20 of 7,428 messages and decompressed 1.69% of the full scan?s bytes. Median latency fell from 53.49 ms to 1.12 ms. All 10 outputs matched the full scan, which was faster for the 59.9 s window.
+The best of [10 measured windows](site/data/runs/benchmarks.json) ran **47.9x faster** at the median. For the 0.5 s window starting at 58.453 s, the index decoded 20 of 7,428 messages and decompressed 1.69% of the full scan's bytes. Median latency fell from 53.49 ms to 1.12 ms. All 10 outputs matched the full scan, which was faster for the 59.9 s window.
 
 <!-- demo-results:start -->
 windows/x86_64, 16 logical CPUs, release build, warm cache. Seed 7, generated 60 s recording, 30 timed repeats per case.

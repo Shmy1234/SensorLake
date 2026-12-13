@@ -196,9 +196,8 @@ export function loadRecordings(): RecordingRun[] {
 }
 
 export function bestWindow({ cases }: BenchmarkData) {
-  const best = cases.filter((c) => c.identical).reduce((a, b) =>
-    a.speedup_median >= b.speedup_median ? a : b,
-  );
+  const best = cases.filter((c) => c.identical).sort((a, b) => b.speedup_median - a.speedup_median)[0];
+  if (!best) return { best: null, percent: null };
   const percent = (100 * best.indexed.io.bytes_decompressed / best.naive.io.bytes_decompressed).toFixed(2);
   return { best, percent };
 }
