@@ -1,0 +1,16 @@
+{
+  "name": "SensorLake",
+  "short_name": "SensorLake",
+  "description": "Decode only the robot data a query needs. Aligned MCAP windows, chunk replay, and benchmarks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#24231E",
+  "theme_color": "#24231E",
+  "icons": [
+    {
+      "src": "/brand/mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

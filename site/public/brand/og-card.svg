@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#24231E"/>
+  <path d="M0 390H1200" stroke="#544B3D" stroke-width="2"/>
+  <ellipse cx="600" cy="450" rx="420" ry="42" stroke="#E1A95F" stroke-width="2" opacity="0.45"/>
+  <ellipse cx="600" cy="485" rx="280" ry="26" stroke="#BDB4A3" stroke-width="1.5" opacity="0.35"/>
+  <text x="96" y="210" fill="#E1A95F" font-family="Georgia, serif" font-size="32">SensorLake</text>
+  <text x="96" y="286" fill="#F3EDE1" font-family="Georgia, serif" font-size="60">Decode only the robot data a query needs</text>
+  <text x="96" y="344" fill="#BDB4A3" font-family="system-ui, sans-serif" font-size="26">Aligned MCAP windows, temporal sidecar indexes, and explicit I/O accounting.</text>
+</svg>
