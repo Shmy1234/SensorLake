@@ -214,12 +214,20 @@
         if (!invoke || !accessToken || !lastRun) return;
         try {
           const seed = Number(document.getElementById("seedInput").value);
+          const durationS = Number(document.getElementById("durationInput").value);
+          const runId = `desktop-seed-${seed}-${durationS}s-${Date.now()}`;
           await invoke("push_to_library", {
             siteUrl: siteUrlEl.value,
             accessToken,
-            name: `Desktop seed ${seed} query`,
-            runId: `rec-seed-${seed}-60s`,
-            metadata: lastRun.query_report,
+            name: `Desktop seed ${seed} (${durationS} s)`,
+            runId,
+            metadata: {
+              seed,
+              duration_s: durationS,
+              recording_path: lastRun.recording_path,
+              inspect: lastRun.inspect,
+              query_report: lastRun.query_report,
+            },
           });
           deviceStatus.textContent = "Pushed to Library.";
         } catch (err) {

@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { headers } from "next/headers";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { and, eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { ensureDbReady, getDb, schema } from "@/server/db";
 import { loadCatalog } from "@/server/runs/data";
 
@@ -91,38 +91,30 @@ export async function checkRateLimit(
   const db = await ensureDbReady();
   const windowKey = new Date().toISOString().slice(0, 13);
   const id = `${bucket}:${ipAddress}:${windowKey}`;
-  const existing = await db
-    .select()
-    .from(schema.rateLimits)
-    .where(
-      and(
-        eq(schema.rateLimits.bucket, bucket),
-        eq(schema.rateLimits.ipAddress, ipAddress),
-        eq(schema.rateLimits.windowKey, windowKey),
-      ),
-    )
-    .limit(1);
 
-  if (existing.length === 0) {
-    await db.insert(schema.rateLimits).values({
+  const rows = await db
+    .insert(schema.rateLimits)
+    .values({
       id,
       bucket,
       ipAddress,
       windowKey,
       count: 1,
-    });
-    return { allowed: true, remaining: Math.max(0, maxPerWindow - 1) };
-  }
+    })
+    .onConflictDoUpdate({
+      target: [schema.rateLimits.bucket, schema.rateLimits.ipAddress, schema.rateLimits.windowKey],
+      set: {
+        count: sql`${schema.rateLimits.count} + 1`,
+        updatedAt: new Date(),
+      },
+      setWhere: sql`${schema.rateLimits.count} < ${maxPerWindow}`,
+    })
+    .returning({ count: schema.rateLimits.count });
 
-  const nextCount = existing[0].count + 1;
-  if (nextCount > maxPerWindow) {
+  if (rows.length === 0) {
     return { allowed: false, remaining: 0 };
   }
-  await db
-    .update(schema.rateLimits)
-    .set({ count: nextCount, updatedAt: new Date() })
-    .where(eq(schema.rateLimits.id, existing[0].id));
-  return { allowed: true, remaining: Math.max(0, maxPerWindow - nextCount) };
+  return { allowed: true, remaining: Math.max(0, maxPerWindow - rows[0].count) };
 }
 
 export async function seedRunsAndGuestWorkspace(): Promise<void> {

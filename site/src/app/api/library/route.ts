@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getSessionContext } from "@/server/auth";
 import { ensureDbReady, schema } from "@/server/db";
@@ -81,8 +81,24 @@ export async function POST(request: Request): Promise<Response> {
 
   const db = await ensureDbReady();
   const data = parsed.data;
+  const workspaceId = session.workspaceId;
+
+  async function folderBelongsToWorkspace(folderId: string | null | undefined): Promise<boolean> {
+    if (!folderId) {
+      return true;
+    }
+    const found = await db
+      .select({ id: schema.folders.id })
+      .from(schema.folders)
+      .where(and(eq(schema.folders.id, folderId), eq(schema.folders.workspaceId, workspaceId)))
+      .limit(1);
+    return found.length > 0;
+  }
 
   if (data.action === "create-folder") {
+    if (!(await folderBelongsToWorkspace(data.parentId))) {
+      return NextResponse.json({ error: "Parent folder not found in workspace" }, { status: 400 });
+    }
     const id = `fld-${crypto.randomUUID()}`;
     const [created] = await db
       .insert(schema.folders)
@@ -97,15 +113,23 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (data.action === "restore-item") {
+    const safeFolderId = (await folderBelongsToWorkspace(data.item.folderId))
+      ? data.item.folderId
+      : null;
     const [restored] = await db
       .insert(schema.items)
       .values({
         ...data.item,
+        folderId: safeFolderId,
         workspaceId: session.workspaceId,
       })
       .onConflictDoNothing()
       .returning();
     return NextResponse.json({ item: restored ?? data.item }, { status: 201 });
+  }
+
+  if (!(await folderBelongsToWorkspace(data.folderId))) {
+    return NextResponse.json({ error: "Target folder not found in workspace" }, { status: 400 });
   }
 
   const entry = loadCatalog().find((c) => c.id === data.runId);

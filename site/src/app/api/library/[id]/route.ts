@@ -36,7 +36,23 @@ export async function PATCH(
   const data = parsed.data;
 
   if (data.target === "folder") {
-    const [updated] = await db
+    if (data.folderId) {
+    const targetFolder = await db
+      .select({ id: schema.folders.id })
+      .from(schema.folders)
+      .where(
+        and(
+          eq(schema.folders.id, data.folderId),
+          eq(schema.folders.workspaceId, session.workspaceId),
+        ),
+      )
+      .limit(1);
+    if (targetFolder.length === 0) {
+      return NextResponse.json({ error: "Target folder not found in workspace" }, { status: 400 });
+    }
+  }
+
+  const [updated] = await db
       .update(schema.folders)
       .set({
         ...(data.name !== undefined ? { name: data.name } : {}),
@@ -48,6 +64,22 @@ export async function PATCH(
       return NextResponse.json({ error: "Folder not found" }, { status: 404 });
     }
     return NextResponse.json({ folder: updated });
+  }
+
+  if (data.folderId) {
+    const targetFolder = await db
+      .select({ id: schema.folders.id })
+      .from(schema.folders)
+      .where(
+        and(
+          eq(schema.folders.id, data.folderId),
+          eq(schema.folders.workspaceId, session.workspaceId),
+        ),
+      )
+      .limit(1);
+    if (targetFolder.length === 0) {
+      return NextResponse.json({ error: "Target folder not found in workspace" }, { status: 400 });
+    }
   }
 
   const [updated] = await db
@@ -88,6 +120,23 @@ export async function DELETE(
   const db = await ensureDbReady();
 
   if (target === "folder") {
+    const [existingFolder] = await db
+      .select()
+      .from(schema.folders)
+      .where(and(eq(schema.folders.id, id), eq(schema.folders.workspaceId, session.workspaceId)))
+      .limit(1);
+    if (!existingFolder) {
+      return NextResponse.json({ error: "Folder not found" }, { status: 404 });
+    }
+    await db
+      .update(schema.folders)
+      .set({ parentId: existingFolder.parentId, updatedAt: new Date() })
+      .where(
+        and(
+          eq(schema.folders.parentId, id),
+          eq(schema.folders.workspaceId, session.workspaceId),
+        ),
+      );
     await db
       .delete(schema.folders)
       .where(and(eq(schema.folders.id, id), eq(schema.folders.workspaceId, session.workspaceId)));

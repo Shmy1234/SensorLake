@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/server/auth/client";
 import { GuestDemoButton } from "@/components/ui/GuestDemoButton";
 import { MotionButton } from "@/components/ui/MotionButton";
+import { TurnstileField } from "@/components/ui/TurnstileField";
 
 export function AuthForm({
   mode,
@@ -18,6 +19,7 @@ export function AuthForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -28,22 +30,21 @@ export function AuthForm({
 
     try {
       if (mode === "sign-up") {
-        const pre = await fetch("/api/auth/signup-check", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({}),
-        });
-        if (!pre.ok) {
-          const data = (await pre.json().catch(() => ({}))) as { error?: string };
-          setError(data.error ?? "Unable to verify sign-up request.");
+        if (providers.turnstileSiteKey && !turnstileToken) {
+          setError("Please complete the verification check first.");
           setSubmitting(false);
           return;
         }
-        const res = await authClient.signUp.email({
-          email,
-          password,
-          name: name.trim() || email.split("@")[0] || "Engineer",
-        });
+        const res = await authClient.signUp.email(
+          {
+            email,
+            password,
+            name: name.trim() || email.split("@")[0] || "Engineer",
+          },
+          {
+            headers: turnstileToken ? { "x-turnstile-token": turnstileToken } : undefined,
+          },
+        );
         if (res.error) {
           setError(res.error.message ?? "Sign-up failed.");
           setSubmitting(false);
@@ -179,6 +180,13 @@ export function AuthForm({
             placeholder="At least 8 characters"
           />
         </div>
+
+        {mode === "sign-up" && providers.turnstileSiteKey ? (
+          <TurnstileField
+            siteKey={providers.turnstileSiteKey}
+            onToken={setTurnstileToken}
+          />
+        ) : null}
 
         {error ? (
           <p

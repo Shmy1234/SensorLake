@@ -19,6 +19,7 @@ export default async function AppShellLayout({ children }: { children: ReactNode
       user={{ name: session.name, email: session.email, isGuest: session.isGuest }}
       usage={usage}
       recordings={recordings}
+      turnstileSiteKey={process.env.TURNSTILE_SITE_KEY ?? ""}
     >
       {children}
     </AppShell>

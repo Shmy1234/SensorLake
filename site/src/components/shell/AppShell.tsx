@@ -42,11 +42,13 @@ export function AppShell({
   user,
   usage,
   recordings,
+  turnstileSiteKey = "",
   children,
 }: {
   user: { name: string; email: string; isGuest: boolean };
   usage: { used: number; limit: number; remaining: number };
   recordings: Array<{ id: string; label: string }>;
+  turnstileSiteKey?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -284,7 +286,13 @@ export function AppShell({
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <AskPanel recordings={recordings} initialUsage={usage} compact />
+              <AskPanel
+                recordings={recordings}
+                initialUsage={usage}
+                compact
+                isGuest={user.isGuest}
+                turnstileSiteKey={turnstileSiteKey}
+              />
             </aside>
           ) : null}
         </div>

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import OpenAI from "openai";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { ensureDbReady, schema } from "@/server/db";
 import {
   findRecording,
@@ -58,37 +58,35 @@ export async function consumeAiQuota(
   const db = await ensureDbReady();
   const dayKey = new Date().toISOString().slice(0, 10);
   const limit = getDailyLimit(isGuest);
-  const existing = await db
-    .select()
-    .from(schema.aiUsage)
-    .where(and(eq(schema.aiUsage.userId, userId), eq(schema.aiUsage.dayKey, dayKey)))
-    .limit(1);
 
-  const current = existing[0]?.count ?? 0;
-  if (current >= limit) {
-    return { allowed: false, used: current, limit, remaining: 0 };
-  }
-
-  const nextCount = current + 1;
-  if (existing.length === 0) {
-    await db.insert(schema.aiUsage).values({
+  const rows = await db
+    .insert(schema.aiUsage)
+    .values({
       id: `ai-${crypto.randomUUID()}`,
       userId,
       dayKey,
       count: 1,
-    });
-  } else {
-    await db
-      .update(schema.aiUsage)
-      .set({ count: nextCount, updatedAt: new Date() })
-      .where(eq(schema.aiUsage.id, existing[0].id));
+    })
+    .onConflictDoUpdate({
+      target: [schema.aiUsage.userId, schema.aiUsage.dayKey],
+      set: {
+        count: sql`${schema.aiUsage.count} + 1`,
+        updatedAt: new Date(),
+      },
+      setWhere: sql`${schema.aiUsage.count} < ${limit}`,
+    })
+    .returning({ count: schema.aiUsage.count });
+
+  if (rows.length === 0) {
+    return { allowed: false, used: limit, limit, remaining: 0 };
   }
 
+  const used = rows[0].count;
   return {
     allowed: true,
-    used: nextCount,
+    used,
     limit,
-    remaining: Math.max(0, limit - nextCount),
+    remaining: Math.max(0, limit - used),
   };
 }
 

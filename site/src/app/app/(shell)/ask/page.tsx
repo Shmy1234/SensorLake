@@ -22,7 +22,12 @@ export default async function AskPage() {
           pre-computed simulated runs.
         </p>
       </div>
-      <AskPanel recordings={recordings} initialUsage={usage} />
+      <AskPanel
+        recordings={recordings}
+        initialUsage={usage}
+        isGuest={session.isGuest}
+        turnstileSiteKey={process.env.TURNSTILE_SITE_KEY ?? ""}
+      />
     </div>
   );
 }

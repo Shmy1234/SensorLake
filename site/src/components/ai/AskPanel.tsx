@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Send, Sparkles, Copy, Check, ExternalLink } from "lucide-react";
 import { MotionButton } from "@/components/ui/MotionButton";
+import { TurnstileField } from "@/components/ui/TurnstileField";
 
 export type CopilotReply = {
   prompt: string;
@@ -23,13 +24,18 @@ export function AskPanel({
   recordings,
   initialUsage,
   compact = false,
+  isGuest = false,
+  turnstileSiteKey = "",
 }: {
   recordings: Array<{ id: string; label: string }>;
   initialUsage: { used: number; limit: number; remaining: number };
   compact?: boolean;
+  isGuest?: boolean;
+  turnstileSiteKey?: string;
 }) {
   const [recordingId, setRecordingId] = useState(recordings[0]?.id ?? "rec-seed-7-60s");
   const [prompt, setPrompt] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [usage, setUsage] = useState(initialUsage);
   const [replies, setReplies] = useState<CopilotReply[]>([]);
   const [loading, setLoading] = useState(false);
@@ -44,10 +50,19 @@ export function AskPanel({
     setLoading(true);
     setError(null);
     try {
+      if (isGuest && turnstileSiteKey && !turnstileToken) {
+        setError("Complete the verification check before asking as guest.");
+        setLoading(false);
+        return;
+      }
       const res = await fetch("/api/ai/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ prompt: trimmed, recordingId }),
+        body: JSON.stringify({
+          prompt: trimmed,
+          recordingId,
+          ...(turnstileToken ? { turnstileToken } : {}),
+        }),
       });
       const body = (await res.json()) as {
         error?: string;
@@ -160,6 +175,10 @@ export function AskPanel({
             {loading ? "Thinking..." : "Ask"}
           </MotionButton>
         </form>
+
+        {isGuest && turnstileSiteKey ? (
+          <TurnstileField siteKey={turnstileSiteKey} onToken={setTurnstileToken} />
+        ) : null}
 
         {error ? (
           <div

@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { and, eq } from "drizzle-orm";
+import { getSessionContext } from "@/server/auth";
+import { ensureDbReady, schema } from "@/server/db";
 import { findRecording, formatBytes } from "@/server/runs/data";
 
 export default async function RecordingDetailPage({
@@ -10,7 +13,80 @@ export default async function RecordingDetailPage({
   const { runId } = await params;
   const rec = findRecording(runId);
   if (!rec) {
-    notFound();
+    const session = await getSessionContext();
+    if (!session) {
+      notFound();
+    }
+    const db = await ensureDbReady();
+    const [saved] = await db
+      .select()
+      .from(schema.items)
+      .where(
+        and(eq(schema.items.workspaceId, session.workspaceId), eq(schema.items.runId, runId)),
+      )
+      .limit(1);
+    if (!saved) {
+      notFound();
+    }
+    const meta = saved.metadata as {
+      seed?: number;
+      duration_s?: number;
+      recording_path?: string;
+      query_report?: {
+        decoded_chunks?: number[];
+        io?: {
+          bytes_decompressed?: number;
+          index_bytes_read?: number;
+          messages_decoded?: number;
+        };
+      };
+    };
+    return (
+      <div className="space-y-6">
+        <div className="border-b border-[var(--divider)] pb-4">
+          <p className="font-mono text-xs text-[var(--accent)]">
+            Desktop pushed run · source: {saved.source}
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-[var(--text)]">
+            {saved.name}
+          </h1>
+          <p className="mt-1 text-sm text-[var(--secondary)]">{saved.subtitle}</p>
+        </div>
+
+        <section className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
+            <p className="text-xs text-[var(--secondary)]">Seed &amp; duration</p>
+            <p className="mt-1 font-mono text-lg font-semibold text-[var(--text)]">
+              seed {meta.seed ?? "custom"} · {meta.duration_s ?? "?"} s
+            </p>
+          </div>
+          <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
+            <p className="text-xs text-[var(--secondary)]">Decoded chunks</p>
+            <p className="mt-1 font-mono text-lg font-semibold text-[var(--accent)]">
+              {meta.query_report?.decoded_chunks?.length ?? 0}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
+            <p className="text-xs text-[var(--secondary)]">Decompressed bytes</p>
+            <p className="mt-1 font-mono text-lg font-semibold text-[var(--text)]">
+              {formatBytes(meta.query_report?.io?.bytes_decompressed ?? 0)}
+            </p>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-5">
+          <h2 className="font-display text-lg font-semibold text-[var(--text)]">
+            Uploaded run report
+          </h2>
+          <pre
+            tabIndex={0}
+            className="mt-3 overflow-x-auto rounded-lg border border-[var(--divider)] bg-[var(--surface-2)] p-3 font-mono text-xs text-[var(--text)]"
+          >
+            {JSON.stringify(saved.metadata, null, 2)}
+          </pre>
+        </section>
+      </div>
+    );
   }
 
   return (
