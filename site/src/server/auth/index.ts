@@ -58,7 +58,6 @@ const createAuth = () => betterAuth({
   },
 });
 
-// Build workers import routes concurrently. Open the local database only on demand.
 let auth: ReturnType<typeof createAuth> | undefined;
 
 export function getAuth() {
