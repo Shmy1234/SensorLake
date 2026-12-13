@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
 import { toNextJsHandler } from "better-auth/next-js";
-import { auth, checkRateLimit, verifyTurnstileToken } from "@/server/auth";
+import { getAuth, checkRateLimit, verifyTurnstileToken } from "@/server/auth";
 import { ensureDbReady } from "@/server/db";
-
-const handler = toNextJsHandler(auth);
 
 export async function GET(request: Request): Promise<Response> {
   await ensureDbReady();
-  return handler.GET(request);
+  return toNextJsHandler(getAuth()).GET(request);
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -43,5 +41,5 @@ export async function POST(request: Request): Promise<Response> {
     }
   }
 
-  return handler.POST(request);
+  return toNextJsHandler(getAuth()).POST(request);
 }

@@ -25,7 +25,7 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
   };
 }
 
-export const auth = betterAuth({
+const createAuth = () => betterAuth({
   database: drizzleAdapter(getDb(), {
     provider: "pg",
     schema: {
@@ -57,6 +57,13 @@ export const auth = betterAuth({
     },
   },
 });
+
+// Build workers import routes concurrently. Open the local database only on demand.
+let auth: ReturnType<typeof createAuth> | undefined;
+
+export function getAuth() {
+  return (auth ??= createAuth());
+}
 
 export function getAuthProviders(): { github: boolean; google: boolean; turnstileSiteKey: string } {
   return {
@@ -146,7 +153,7 @@ export async function seedRunsAndGuestWorkspace(): Promise<void> {
   let guestId = existingGuest[0]?.id;
   if (!guestId) {
     try {
-      const created = await auth.api.signUpEmail({
+      const created = await getAuth().api.signUpEmail({
         body: {
           email: GUEST_EMAIL,
           password: GUEST_PASSWORD,
@@ -333,7 +340,7 @@ export type SessionContext = {
 export async function getSessionContext(): Promise<SessionContext | null> {
   await ensureDbReady();
   const reqHeaders = await headers();
-  const result = await auth.api.getSession({ headers: reqHeaders });
+  const result = await getAuth().api.getSession({ headers: reqHeaders });
   if (!result?.user) {
     return null;
   }

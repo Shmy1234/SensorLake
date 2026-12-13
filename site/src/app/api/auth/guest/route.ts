@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  auth,
+  getAuth,
   checkRateLimit,
   GUEST_EMAIL,
   GUEST_PASSWORD,
@@ -19,7 +19,7 @@ export async function POST(request: Request): Promise<Response> {
 
   await seedRunsAndGuestWorkspace();
 
-  const res = await auth.api.signInEmail({
+  const res = await getAuth().api.signInEmail({
     body: {
       email: GUEST_EMAIL,
       password: GUEST_PASSWORD,
