@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SensorLake Desktop</title>
+    <style>
+      :root {
+        --bg: #24231e;
+        --surface: #302e26;
+        --surface-2: #3a372e;
+        --text: #f3ede1;
+        --secondary: #bdb4a3;
+        --accent: #e1a95f;
+        --accent-ink: #1f1b14;
+        --divider: #544b3d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--divider);
+        background: var(--surface);
+      }
+      main {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        flex: 1;
+        min-height: 0;
+      }
+      aside {
+        border-right: 1px solid var(--divider);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        overflow-y: auto;
+      }
+      section.card {
+        border: 1px solid var(--divider);
+        border-radius: 10px;
+        padding: 14px;
+        background: var(--surface);
+      }
+      h1, h2 { margin: 0 0 8px 0; font-size: 16px; }
+      label { display: block; font-size: 12px; color: var(--secondary); margin-bottom: 4px; }
+      input {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--divider);
+        background: var(--bg);
+        color: var(--text);
+        margin-bottom: 10px;
+      }
+      button {
+        padding: 9px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--divider);
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      pre {
+        margin: 8px 0 0 0;
+        padding: 10px;
+        border-radius: 8px;
+        background: var(--bg);
+        border: 1px solid var(--divider);
+        font-size: 11px;
+        overflow: auto;
+        max-height: 220px;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: var(--bg);
+      }
+      .status { font-size: 12px; color: var(--accent); margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>SensorLake Desktop (Rust engine + Web UI)</strong>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="siteUrl" value="http://127.0.0.1:3000" style="margin:0;width:240px;" aria-label="SensorLake site URL" />
+        <button class="secondary" id="loadSiteBtn" type="button">Load UI</button>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <section class="card">
+          <h2>Local Rust engine</h2>
+          <label for="seedInput">Seed</label>
+          <input id="seedInput" type="number" value="7" />
+          <label for="durationInput">Duration (s)</label>
+          <input id="durationInput" type="number" value="30" />
+          <label for="startInput">Window start (ms)</label>
+          <input id="startInput" type="number" value="2000" />
+          <button id="runLocalBtn" type="button">Run local query</button>
+          <p id="engineStatus" class="status"></p>
+          <pre id="engineOut">No local run yet.</pre>
+        </section>
+
+        <section class="card">
+          <h2>Device-code sign-in &amp; Push to Library</h2>
+          <p style="font-size:12px;color:var(--secondary);margin:0 0 10px 0;">
+            Nothing uploads automatically. Sign in with a device code, then push a local run explicitly.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="secondary" id="deviceCodeBtn" type="button">Get device code</button>
+            <button class="secondary" id="pollCodeBtn" type="button" disabled>Check approval</button>
+          </div>
+          <p id="deviceStatus" class="status"></p>
+          <button id="pushBtn" type="button" disabled style="margin-top:8px;width:100%;">
+            Push to Library
+          </button>
+        </section>
+      </aside>
+      <iframe id="webFrame" src="http://127.0.0.1:3000" title="SensorLake Web UI"></iframe>
+    </main>
+    <script>
+      const invoke = window.__TAURI__?.core?.invoke;
+      const siteUrlEl = document.getElementById("siteUrl");
+      const webFrame = document.getElementById("webFrame");
+      const engineStatus = document.getElementById("engineStatus");
+      const engineOut = document.getElementById("engineOut");
+      const deviceStatus = document.getElementById("deviceStatus");
+      const pollCodeBtn = document.getElementById("pollCodeBtn");
+      const pushBtn = document.getElementById("pushBtn");
+
+      let lastRun = null;
+      let pendingDeviceCode = null;
+      let accessToken = null;
+
+      document.getElementById("loadSiteBtn").addEventListener("click", () => {
+        webFrame.src = siteUrlEl.value;
+      });
+
+      document.getElementById("runLocalBtn").addEventListener("click", async () => {
+        if (!invoke) {
+          engineStatus.textContent = "Run inside Tauri to invoke the local Rust engine.";
+          return;
+        }
+        engineStatus.textContent = "Running sensorlake generate, index, inspect, query...";
+        try {
+          lastRun = await invoke("run_local_demo", {
+            seed: Number(document.getElementById("seedInput").value),
+            durationS: Number(document.getElementById("durationInput").value),
+            startMs: Number(document.getElementById("startInput").value),
+          });
+          engineStatus.textContent = "Local run complete.";
+          engineOut.textContent = JSON.stringify(lastRun.query_report, null, 2);
+          pushBtn.disabled = !(accessToken && lastRun);
+        } catch (err) {
+          engineStatus.textContent = String(err);
+        }
+      });
+
+      document.getElementById("deviceCodeBtn").addEventListener("click", async () => {
+        if (!invoke) {
+          deviceStatus.textContent = "Run inside Tauri to request a device code.";
+          return;
+        }
+        try {
+          const res = await invoke("request_device_code", { siteUrl: siteUrlEl.value });
+          pendingDeviceCode = res.deviceCode;
+          pollCodeBtn.disabled = false;
+          deviceStatus.textContent = `Enter code ${res.userCode} in Settings on the website.`;
+        } catch (err) {
+          deviceStatus.textContent = String(err);
+        }
+      });
+
+      pollCodeBtn.addEventListener("click", async () => {
+        if (!invoke || !pendingDeviceCode) return;
+        try {
+          const res = await invoke("poll_device_code", {
+            siteUrl: siteUrlEl.value,
+            deviceCode: pendingDeviceCode,
+          });
+          if (res.status === "approved" && res.accessToken) {
+            accessToken = res.accessToken;
+            deviceStatus.textContent = "Linked! Ready for Push to Library.";
+            pushBtn.disabled = !lastRun;
+          } else {
+            deviceStatus.textContent = `Status: ${res.status}`;
+          }
+        } catch (err) {
+          deviceStatus.textContent = String(err);
+        }
+      });
+
+      pushBtn.addEventListener("click", async () => {
+        if (!invoke || !accessToken || !lastRun) return;
+        try {
+          const seed = Number(document.getElementById("seedInput").value);
+          await invoke("push_to_library", {
+            siteUrl: siteUrlEl.value,
+            accessToken,
+            name: `Desktop seed ${seed} query`,
+            runId: `rec-seed-${seed}-60s`,
+            metadata: lastRun.query_report,
+          });
+          deviceStatus.textContent = "Pushed to Library.";
+        } catch (err) {
+          deviceStatus.textContent = String(err);
+        }
+      });
+    </script>
+  </body>
+</html>
