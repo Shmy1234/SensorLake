@@ -139,9 +139,18 @@ export function AppShell({
 
         <div className="border-t border-[var(--divider)] p-3">
           {!collapsed ? (
-            <div className="mb-2 text-xs text-[var(--secondary)]">
+            <div className="mb-2 min-w-0 text-xs text-[var(--secondary)]">
               <p className="truncate font-medium text-[var(--text)]">{user.name}</p>
-              <p className="truncate">{user.isGuest ? "Shared guest demo" : user.email}</p>
+              {user.isGuest ? (
+                <p className="truncate">Shared guest demo</p>
+              ) : (
+                <p className="flex min-w-0 font-mono text-[11px]" title={user.email}>
+                  <span className="truncate">{user.email.split("@")[0]}</span>
+                  {user.email.includes("@") ? (
+                    <span className="max-w-[60%] shrink-0 truncate">@{user.email.split("@").slice(1).join("@")}</span>
+                  ) : null}
+                </p>
+              )}
             </div>
           ) : null}
           <button
@@ -269,7 +278,9 @@ export function AppShell({
         </header>
 
         <div className="flex min-w-0 flex-1">
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <div key={pathname} className="page-in">{children}</div>
+          </main>
 
           {askOpen ? (
             <aside

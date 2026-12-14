@@ -9,22 +9,22 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-[var(--divider)] bg-[var(--bg)]/95 backdrop-blur-xs">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <BrandMark href="/" />
-          <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-4">
+          <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-4">
             <Link
               href="/download"
-              className="rounded-md px-3 py-2 text-sm text-[var(--secondary)] transition-colors hover:text-[var(--text)]"
+              className="hidden rounded-md px-2 py-2 sm:inline-block text-sm text-[var(--secondary)] sm:px-3 transition-colors hover:text-[var(--text)]"
             >
               Download
             </Link>
             <Link
               href="/ai"
-              className="rounded-md px-3 py-2 text-sm text-[var(--secondary)] transition-colors hover:text-[var(--text)]"
+              className="rounded-md px-2 py-2 text-sm text-[var(--secondary)] sm:px-3 transition-colors hover:text-[var(--text)]"
             >
               AI copilot
             </Link>
             <Link
               href="/sign-in"
-              className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--divider)] bg-[var(--surface)] px-3.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
+              className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--divider)] bg-[var(--surface)] px-3 text-sm font-medium sm:px-3.5 text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
             >
               Sign in
             </Link>
