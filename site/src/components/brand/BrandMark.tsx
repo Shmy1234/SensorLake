@@ -10,7 +10,7 @@ export function BrandMark({
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-2.5 text-[var(--text)] no-underline focus-visible:outline-none"
+      className="inline-flex items-center gap-2.5 text-[var(--text)] no-underline"
       aria-label="SensorLake home"
     >
       <svg

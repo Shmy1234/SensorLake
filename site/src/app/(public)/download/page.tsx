@@ -13,7 +13,7 @@ export default function DownloadPage() {
         queries.
       </p>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
+      <div className="mt-8 grid gap-6 md:grid-cols-2 [&>section]:min-w-0">
         <section className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-6">
           <div className="flex items-center gap-2 text-[var(--accent)]">
             <Laptop className="h-5 w-5" />

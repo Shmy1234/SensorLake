@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { ArrowRight, Database, FolderOpen, PlayCircle, Sparkles } from "lucide-react";
+import { CountUp } from "@/components/motion/CountUp";
+import { Reveal } from "@/components/motion/Reveal";
 import { getSessionContext } from "@/server/auth";
 import { ensureDbReady, schema } from "@/server/db";
 import { getAiUsageToday } from "@/server/ai/copilot";
@@ -49,52 +51,53 @@ export default async function DashboardPage() {
       </div>
 
       <section aria-label="Workspace summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
+        <Reveal delay={0.00} className="lift-card rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
           <p className="text-xs text-[var(--secondary)]">Saved library items</p>
           <p className="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
-            {savedItems.length}
+            <CountUp value={savedItems.length} />
           </p>
           <p className="mt-1 text-xs text-[var(--secondary)]">
             {session.isGuest ? "Shared guest workspace" : "Personal workspace"}
           </p>
-        </div>
+        </Reveal>
 
-        <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
+        <Reveal delay={0.07} className="lift-card rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
           <p className="text-xs text-[var(--secondary)]">Seeded recordings</p>
           <p className="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
-            {recordings.length}
+            <CountUp value={recordings.length} />
           </p>
           <p className="mt-1 font-mono text-xs text-[var(--secondary)]">
             {formatBytes(recordings.reduce((sum, r) => sum + r.recording_bytes, 0))} total MCAP
           </p>
-        </div>
+        </Reveal>
 
-        <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
+        <Reveal delay={0.14} className="lift-card rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
           {shortCase ? <>
           <p className="text-xs text-[var(--secondary)]">Best speedup ({shortCase.window_s} s window)</p>
           <p className="mt-1 font-display text-2xl font-semibold text-[var(--accent)]">
-            {shortCase.speedup_median.toFixed(1)}x
+            <CountUp value={shortCase.speedup_median} decimals={1} suffix="x" />
           </p>
           <p className="mt-1 font-mono text-xs text-[var(--secondary)]">
             {shortCase.indexed.latency_ms.median.toFixed(2)} ms vs{" "}
             {shortCase.naive.latency_ms.median.toFixed(2)} ms median. Identical output, {percent}% of full scan bytes decompressed.
           </p>
           </> : <p>No matching benchmark outputs available.</p>}
-        </div>
+        </Reveal>
 
-        <div className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
+        <Reveal delay={0.21} className="lift-card rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-4">
           <p className="text-xs text-[var(--secondary)]">Copilot quota today</p>
           <p className="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
             {usage.remaining} / {usage.limit}
           </p>
           <p className="mt-1 text-xs text-[var(--secondary)]">Press Ctrl+J anywhere to ask</p>
-        </div>
+        </Reveal>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-5 lg:col-span-7">
+        <Reveal delay={0.1} className="min-w-0 rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-5 lg:col-span-7">
+        <section aria-labelledby="recent-heading">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-[var(--text)]">
+            <h2 id="recent-heading" className="font-display text-lg font-semibold text-[var(--text)]">
               Recent library items
             </h2>
             <Link href="/app/library" className="text-xs font-medium text-[var(--accent)] hover:underline">
@@ -120,13 +123,15 @@ export default async function DashboardPage() {
             ))}
           </ul>
         </section>
+        </Reveal>
 
-        <section className="rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-5 lg:col-span-5">
-          <h2 className="font-display text-lg font-semibold text-[var(--text)]">Quick start</h2>
+        <Reveal delay={0.18} className="min-w-0 rounded-xl border border-[var(--divider)] bg-[var(--surface)] p-5 lg:col-span-5">
+        <section aria-labelledby="quick-heading">
+          <h2 id="quick-heading" className="font-display text-lg font-semibold text-[var(--text)]">Quick start</h2>
           <div className="mt-4 space-y-3">
             <Link
               href="/app/recordings"
-              className="flex items-center gap-3 rounded-lg border border-[var(--divider)] p-3 hover:border-[var(--accent)]"
+              className="lift-card flex items-center gap-3 rounded-lg border border-[var(--divider)] p-3"
             >
               <Database className="h-4 w-4 text-[var(--accent)]" />
               <div>
@@ -138,7 +143,7 @@ export default async function DashboardPage() {
             </Link>
             <Link
               href="/app/chunk-replay/rec-seed-7-60s"
-              className="flex items-center gap-3 rounded-lg border border-[var(--divider)] p-3 hover:border-[var(--accent)]"
+              className="lift-card flex items-center gap-3 rounded-lg border border-[var(--divider)] p-3"
             >
               <PlayCircle className="h-4 w-4 text-[var(--accent)]" />
               <div>
@@ -150,7 +155,7 @@ export default async function DashboardPage() {
             </Link>
             <Link
               href="/app/ask"
-              className="flex items-center gap-3 rounded-lg border border-[var(--divider)] p-3 hover:border-[var(--accent)]"
+              className="lift-card flex items-center gap-3 rounded-lg border border-[var(--divider)] p-3"
             >
               <Sparkles className="h-4 w-4 text-[var(--accent)]" />
               <div>
@@ -162,7 +167,7 @@ export default async function DashboardPage() {
             </Link>
             <Link
               href="/app/library"
-              className="flex items-center gap-3 rounded-lg border border-[var(--divider)] p-3 hover:border-[var(--accent)]"
+              className="lift-card flex items-center gap-3 rounded-lg border border-[var(--divider)] p-3"
             >
               <FolderOpen className="h-4 w-4 text-[var(--accent)]" />
               <div>
@@ -174,6 +179,7 @@ export default async function DashboardPage() {
             </Link>
           </div>
         </section>
+        </Reveal>
       </div>
     </div>
   );
