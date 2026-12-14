@@ -6,7 +6,7 @@ Camera frames, IMU samples and point clouds arrive at different rates and on clo
 
 **Rust / MCAP / zstd / Arrow IPC / Python Tk desktop** | **Measured on generated data** | **Independent Python acceptance reference**
 
-[Sahil Regonda](https://github.com/Shmy1234) | [Desktop inspector](#desktop-inspector) | [Benchmark method](docs/demo-results.md)
+[Sahil Regonda](https://github.com/Shmy1234) | [Website](#website) | [Desktop inspector](#desktop-inspector) | [Benchmark method](docs/demo-results.md)
 
 This repository contains a working Rust query engine, its CLI and a native desktop inspector. All demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
 
@@ -69,6 +69,28 @@ flowchart LR
 | [src/sensorlake](src/sensorlake) | Python adapter over the CLI and Tk desktop inspector |
 
 Core logic performs no I/O. The generator shares no code with the query path. Store owns recording access and serialization; the CLI composes them. The desktop inspector only displays results the Rust CLI measured. [Specification](docs/spec.md) · [Architecture](docs/architecture.md) · [Desktop](docs/desktop.md).
+
+## Website
+
+The `site/` folder holds the hosted demo: a Next.js app that shows pre-computed Rust CLI runs from the simulated recordings, with a guest workspace, library, query lab, chunk replay, benchmarks and an AI copilot.
+
+| Home | Dashboard |
+|---|---|
+| ![Home, light](site/docs/screenshots/home-desktop-light.png) | ![Dashboard, light](site/docs/screenshots/dashboard-desktop-light.png) |
+| ![Home, dark](site/docs/screenshots/home-desktop-dark.png) | ![Dashboard, dark](site/docs/screenshots/dashboard-desktop-dark.png) |
+
+**Look and motion.** The homepage hero shows the seed 7 recording's 61 zstd chunks. A 0.5 s query window moves across the recorded replay windows and lifts the chunks each one decoded, with the decoded byte share beside it. Headline metrics count up from the benchmark data, and cards reveal in sequence as you scroll. A warm paper palette with grain and a glass card is used in light and dark mode. Every number comes from `site/data/runs`. All motion stops under `prefers-reduced-motion`.
+
+Run it locally with Node 20+:
+
+```sh
+cd site
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Without `DATABASE_URL` the site uses an embedded PGlite database. The dev server runs at http://localhost:3000. Set your own `BETTER_AUTH_SECRET` before deploying, and `OPENAI_API_KEY` to enable the copilot. Every variable is listed in [site/.env.example](site/.env.example). Site checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Desktop inspector
 
