@@ -1,3 +1,6 @@
+import { CountUp } from "@/components/motion/CountUp";
+import { Reveal } from "@/components/motion/Reveal";
+import { ChunkScanHero } from "@/components/scenery/ChunkScanHero";
 import { LakeScenery } from "@/components/scenery/LakeScenery";
 import { GuestDemoButton } from "@/components/ui/GuestDemoButton";
 import { UseCaseCarousel, type UseCaseScenario } from "@/components/ui/UseCaseCarousel";
@@ -15,6 +18,20 @@ export default function HomePage() {
   const corrImu = bench.alignment.modes
     .find((m) => m.offset_corrected)
     ?.topics.find((t) => t.topic === "/imu");
+
+  const heroChunks = seed7.inspect.chunks.map((c) => ({
+    startMs: c.start_ns / 1_000_000,
+    endMs: c.end_ns / 1_000_000,
+    bytes: c.length,
+  }));
+  const heroWindows = seed7.replay_windows.map((w) => ({
+    startMs: w.start_ms,
+    spanMs: w.period_ms * w.count,
+    decoded: w.report.decoded_chunks,
+    bytes: w.report.io.bytes_decompressed,
+  }));
+  const fullScanBytes = seed7.inspect.chunks.reduce((sum, c) => sum + c.uncompressed_size, 0);
+  const sidecarPercent = (seed7.sidecar_bytes / seed7.recording_bytes) * 100;
 
   const scenarios: UseCaseScenario[] = [
     ...(shortCase ? [{
@@ -75,29 +92,56 @@ export default function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-[var(--divider)]">
-        <div className="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 sm:pt-20">
+      <section className="hero-surface relative overflow-hidden border-b border-[var(--divider)]">
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[1.05fr_1fr]">
           <div className="max-w-2xl">
-            <p className="font-mono text-sm text-[var(--accent)]">
+            <p className="hero-rise font-mono text-sm text-[var(--accent)]">
               Decode-aware multimodal robotics indexing
             </p>
-            <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl">
-              Decode only the robot data a query needs.
+            <h1 className="hero-rise mt-3 font-display text-4xl font-semibold tracking-tight text-[var(--text)] [animation-delay:80ms] sm:text-5xl">
+              Decode only the robot data a <span className="accent-ink">query needs.</span>
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-[var(--secondary)] sm:text-lg">
+            <p className="hero-rise mt-4 text-base leading-relaxed text-[var(--secondary)] [animation-delay:160ms] sm:text-lg">
               SensorLake indexes an MCAP recording once, selects only the zstd chunks needed for a
               time window, and aligns camera, IMU, and lidar streams with explicit gaps and I/O
               accounting.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-4">
+            <div className="hero-rise mt-7 flex flex-wrap items-center gap-4 [animation-delay:240ms]">
               <GuestDemoButton label="Try the demo" targetPath="/app" />
             </div>
+            {shortCase ? (
+              <dl className="hero-rise mt-9 grid max-w-lg grid-cols-3 gap-4 border-t border-[var(--divider)] pt-5 [animation-delay:320ms]">
+                <div>
+                  <dt className="min-h-8 text-xs leading-4 text-[var(--secondary)]">Best speedup, {shortCase.window_s} s window</dt>
+                  <dd className="mt-1 font-display text-2xl font-semibold text-[var(--accent)]">
+                    <CountUp value={shortCase.speedup_median} decimals={1} suffix="x" />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="min-h-8 text-xs leading-4 text-[var(--secondary)]">Bytes decompressed vs full scan</dt>
+                  <dd className="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
+                    <CountUp value={Number(percent)} decimals={2} suffix="%" />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="min-h-8 text-xs leading-4 text-[var(--secondary)]">Sidecar size of MCAP</dt>
+                  <dd className="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
+                    <CountUp value={sidecarPercent} decimals={2} suffix="%" />
+                  </dd>
+                </div>
+              </dl>
+            ) : null}
+          </div>
+          <div className="hero-rise [animation-delay:200ms]">
+            <ChunkScanHero chunks={heroChunks} windows={heroWindows} fullScanBytes={fullScanBytes} />
           </div>
         </div>
-        <LakeScenery className="h-52 w-full sm:h-64" />
+        <LakeScenery className="-mt-4 h-28 w-full sm:h-36" />
       </section>
 
-      <UseCaseCarousel scenarios={scenarios} />
+      <Reveal>
+        <UseCaseCarousel scenarios={scenarios} />
+      </Reveal>
     </div>
   );
 }
