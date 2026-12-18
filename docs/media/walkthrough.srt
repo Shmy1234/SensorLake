@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:08,000
+I built SensorLake, a data storage
+and query tool for robot sensor recordings.
+
+2
+00:00:08,000 --> 00:00:16,000
+I need half a second of sensor data.
+Opening the entire recording costs time.
+
+3
+00:00:16,000 --> 00:00:24,000
+Here’s the chunk replay, with a half-second
+selection on the full recording ruler.
+
+4
+00:00:24,000 --> 00:00:32,000
+I step to window 2 of 5 at 12,000 ms.
+The camera, motion and laser tracks align.
+
+5
+00:00:32,000 --> 00:00:40,000
+Chunk 12 is the only one of the 61
+compressed chunks needed for this window.
+
+6
+00:00:40,000 --> 00:00:48,000
+Some laser readings are missing. Each
+sensor samples on its own schedule.
+
+7
+00:00:48,000 --> 00:00:56,000
+The reader uses timestamps to find
+chunks that overlap the selected window.
+
+8
+00:00:56,000 --> 00:01:04,000
+Every other chunk stays compressed, because
+its time range misses the query window.
+
+9
+00:01:04,000 --> 00:01:12,000
+This Rust code writes each chunk's start
+and end timestamps into a small sidecar index.
+
+10
+00:01:12,000 --> 00:01:20,000
+It works like a table of contents with timestamps,
+checked before opening any chunk.
+
+11
+00:01:20,000 --> 00:01:28,000
+Now the benchmarks page, with the best
+half-second case isolated at 58.453 seconds.
+
+12
+00:01:28,000 --> 00:01:36,000
+For this window, the index decoded 20 of 7,428
+messages instead of scanning them all.
+
+13
+00:01:36,000 --> 00:01:44,000
+Across 10 test queries on generated data,
+every indexed result matched a full scan.
+
+14
+00:01:44,000 --> 00:01:52,000
+For one half-second query, the median
+dropped from about 53 ms to just over 1 ms.
+
+15
+00:01:52,000 --> 00:02:00,000
+That 47.9× speedup was the best result
+among the ten measured windows.
+
+16
+00:02:00,000 --> 00:02:08,000
+For a 59.9-second window covering
+nearly everything, the full scan was faster.
