@@ -10,6 +10,12 @@ Camera frames, IMU samples and point clouds arrive at different rates and on clo
 
 This repository contains a working Rust query engine, its CLI and a native desktop inspector. All demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
 
+## In short
+
+*Robot sensor data retrieval.* I built SensorLake, a data storage and query tool for robot sensor recordings. I implemented timestamp indexing so the system can retrieve a small time window without decompressing an entire recording. Across ten test queries on generated data, every result matched a full scan. For one half-second query, retrieval was nearly forty-eight times faster than scanning the whole recording.
+
+**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+
 ## Headline Performance & Verification Metrics
 
 The best of [10 measured windows](site/data/runs/benchmarks.json) ran **47.9x faster** at the median. For the 0.5 s window starting at 58.453 s, the index decoded 20 of 7,428 messages and decompressed 1.69% of the full scan's bytes. Median latency fell from 53.49 ms to 1.12 ms. All 10 outputs matched the full scan, which was faster for the 59.9 s window.
