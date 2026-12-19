@@ -1,79 +1,102 @@
 1
-00:00:00,000 --> 00:00:08,000
-I built SensorLake, a data storage
-and query tool for robot sensor recordings.
+00:00:00,000 --> 00:00:05,240
+A robot recorded a minute
+of sensor data. I need a tiny slice.
 
 2
-00:00:08,000 --> 00:00:16,000
-I need half a second of sensor data.
-Opening the entire recording costs time.
+00:00:05,240 --> 00:00:11,000
+I built SensorLake to get that slice
+without decoding the whole file.
 
 3
-00:00:16,000 --> 00:00:24,000
-Here’s the chunk replay, with a half-second
-selection on the full recording ruler.
+00:00:11,000 --> 00:00:15,640
+Here's what the reader actually opened for this query.
 
 4
-00:00:24,000 --> 00:00:32,000
-I step to window 2 of 5 at 12,000 ms.
-The camera, motion and laser tracks align.
+00:00:15,640 --> 00:00:21,320
+This replay starts two seconds into
+a generated warehouse recording.
 
 5
-00:00:32,000 --> 00:00:40,000
-Chunk 12 is the only one of the 61
-compressed chunks needed for this window.
+00:00:21,320 --> 00:00:26,480
+I step forward to the window
+starting at 12,000 milliseconds.
 
 6
-00:00:40,000 --> 00:00:48,000
-Some laser readings are missing. Each
-sensor samples on its own schedule.
+00:00:26,480 --> 00:00:31,880
+Only chunk 12 overlaps the window.
+The rest can stay compressed.
 
 7
-00:00:48,000 --> 00:00:56,000
-The reader uses timestamps to find
-chunks that overlap the selected window.
+00:00:31,880 --> 00:00:37,360
+Below it, every row lines up camera,
+motion and laser timestamps.
 
 8
-00:00:56,000 --> 00:01:04,000
-Every other chunk stays compressed, because
-its time range misses the query window.
+00:00:37,360 --> 00:00:41,840
+Look at the laser column. Some rows have no reading.
 
 9
-00:01:04,000 --> 00:01:12,000
-This Rust code writes each chunk's start
-and end timestamps into a small sidecar index.
+00:00:41,840 --> 00:00:48,360
+Each sensor has its own rhythm. Forcing
+them into lockstep would hide the gaps.
 
 10
-00:01:12,000 --> 00:01:20,000
-It works like a table of contents with timestamps,
-checked before opening any chunk.
+00:00:48,360 --> 00:00:52,480
+The reader keeps those missing values explicit.
 
 11
-00:01:20,000 --> 00:01:28,000
-Now the benchmarks page, with the best
-half-second case isolated at 58.453 seconds.
+00:00:52,480 --> 00:00:58,640
+The file is compressed. Looking inside
+every chunk would defeat the point.
 
 12
-00:01:28,000 --> 00:01:36,000
-For this window, the index decoded 20 of 7,428
-messages instead of scanning them all.
+00:00:58,640 --> 00:01:02,440
+I keep a small index next to the recording.
 
 13
-00:01:36,000 --> 00:01:44,000
-Across 10 test queries on generated data,
-every indexed result matched a full scan.
+00:01:02,440 --> 00:01:07,280
+This Rust code writes the time each chunk starts.
 
 14
-00:01:44,000 --> 00:01:52,000
-For one half-second query, the median
-dropped from about 53 ms to just over 1 ms.
+00:01:07,280 --> 00:01:13,840
+The end time lets me skip a chunk
+that finishes before the query begins.
 
 15
-00:01:52,000 --> 00:02:00,000
-That 47.9× speedup was the best result
-among the ten measured windows.
+00:01:13,840 --> 00:01:19,440
+I only decompress the chunks that intersect the time range.
 
 16
-00:02:00,000 --> 00:02:08,000
-For a 59.9-second window covering
-nearly everything, the full scan was faster.
+00:01:19,440 --> 00:01:25,600
+I checked ten generated windows against
+a full scan. Every output matched.
+
+17
+00:01:25,600 --> 00:01:31,880
+Here's the fastest relative result.
+It's a different window from the replay.
+
+18
+00:01:31,880 --> 00:01:37,200
+The indexed reader decoded just
+twenty messages for this query.
+
+19
+00:01:37,200 --> 00:01:43,080
+The median dropped from about
+53 milliseconds to just over one.
+
+20
+00:01:43,080 --> 00:01:48,400
+That was the best case. The other
+end of the table matters too.
+
+21
+00:01:48,400 --> 00:01:53,360
+Ask for 59.9 seconds of the minute and the full scan wins.
+
+22
+00:01:53,360 --> 00:01:59,960
+At that point I'm looking up every chapter
+in a book I was going to read anyway.
