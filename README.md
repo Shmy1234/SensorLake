@@ -14,7 +14,7 @@ This repository contains a working Rust query engine, its CLI and a native deskt
 
 *Robot sensor data retrieval.* I built SensorLake, a data storage and query tool for robot sensor recordings. I implemented timestamp indexing so the system can retrieve a small time window without decompressing an entire recording. Across ten test queries on generated data, every result matched a full scan. For one half-second query, retrieval was nearly forty-eight times faster than scanning the whole recording.
 
-**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+**Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
 ## Headline Performance & Verification Metrics
 
