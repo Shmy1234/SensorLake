@@ -44,12 +44,12 @@ fn group_by_chunk(
                 .get(*sample)
                 .zip(topic.log_ns.get(*sample))
                 .ok_or_else(|| StoreError::IndexStale("a sample is out of range".into()))?;
-            chunks
+            let queue = chunks
                 .entry(*chunk)
                 .or_default()
                 .entry((*topic_at, *log_ns))
-                .or_default()
-                .push_back(*sample);
+                .or_default();
+            measured!(enqueue, queue.push_back(*sample));
         }
     }
     Ok(chunks)
@@ -61,26 +61,37 @@ fn collect_chunk(
     mut wanted: Wanted,
     fetched: &mut Fetched,
 ) -> Result<(), StoreError> {
-    scan_chunk(bytes, |channel, log_time, data| {
-        let (Some(topic_at), Ok(log_ns)) = (by_channel.get(&channel), i64::try_from(log_time))
-        else {
-            return Ok(());
-        };
-        if let Some(sample) = wanted
-            .get_mut(&(*topic_at, log_ns))
-            .and_then(VecDeque::pop_front)
-        {
-            fetched.payloads[*topic_at].0.insert(sample, data.to_vec());
-            fetched.counters.messages_decoded += 1;
-            fetched.counters.payload_bytes_decoded += data.len() as u64;
-        }
-        Ok(())
-    })?;
+    measured!(
+        scan,
+        scan_chunk(bytes, |channel, log_time, data| {
+            let (Some(topic_at), Ok(log_ns)) = (by_channel.get(&channel), i64::try_from(log_time))
+            else {
+                return Ok(());
+            };
+            if let Some(sample) = measured!(
+                lookup,
+                wanted
+                    .get_mut(&(*topic_at, log_ns))
+                    .and_then(VecDeque::pop_front)
+            ) {
+                measured!(
+                    copy_insert,
+                    fetched.payloads[*topic_at].0.insert(sample, data.to_vec())
+                );
+                fetched.counters.messages_decoded += 1;
+                fetched.counters.payload_bytes_decoded += data.len() as u64;
+            }
+            Ok(())
+        })
+    )?;
+    #[cfg(feature = "profile-fetch")]
+    measured!(scan_only, scan_chunk(bytes, |_, _, _| Ok(())))?;
     if wanted.values().any(|samples| !samples.is_empty()) {
         return Err(StoreError::recording(
             "an indexed message is missing from its chunk",
         ));
     }
+    measured!(drop_selection, drop(wanted));
     Ok(())
 }
 
@@ -99,13 +110,13 @@ pub fn fetch(
             .collect(),
         counters: DecodeCounters::default(),
     };
-    for (chunk_at, wanted) in group_by_chunk(sidecar, needed)? {
+    for (chunk_at, wanted) in measured!(group, group_by_chunk(sidecar, needed))? {
         let chunk_at = usize::try_from(chunk_at).unwrap_or(usize::MAX);
         let entry = sidecar
             .chunks
             .get(chunk_at)
             .ok_or_else(|| StoreError::IndexStale("a sample names an unknown chunk".into()))?;
-        let bytes = recording.read_chunk(entry)?;
+        let bytes = measured!(read, recording.read_chunk(entry))?;
         fetched.counters.bytes_decompressed += entry.uncompressed_size;
         collect_chunk(&bytes, &by_channel, wanted, &mut fetched)?;
         on_chunk(chunk_at);

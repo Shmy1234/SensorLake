@@ -177,6 +177,7 @@ pub fn observe(
         topics,
         io: io_report(&recording, index_bytes, &fetched),
     };
+    measured!(drop_payloads, drop(fetched));
     Ok(QueryOutput { batch, report })
 }
 
