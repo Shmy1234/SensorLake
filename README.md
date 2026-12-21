@@ -18,7 +18,9 @@ This repository contains a working Rust query engine, its CLI and a native deskt
 
 ## Headline Performance & Verification Metrics
 
-On [real SCITOS G5 ultrasound readings](docs/robot.md) with a reconstructed 9 Hz clock, all 270 timed Arrow outputs matched. At 0.5 s the official indexed MCAP reader took **1.022 ms**, SensorLake **1.045 ms** and the full scan **12.689 ms** at the median. The official reader also led at 60 s. At 600 s the full scan won at **26.698 ms** versus 28.242 ms for MCAP and 39.095 ms for SensorLake. Building the sidecar cost another 12.035 ms once. [Raw results](docs/data/robot.json)
+In the original study on [real SCITOS G5 ultrasound readings](docs/robot.md) with a reconstructed 9 Hz clock, all 270 timed Arrow outputs matched. At 0.5 s the official indexed MCAP reader took **1.022 ms**, SensorLake **1.045 ms** and the full scan **12.689 ms** at the median. The official reader also led at 60 s. At 600 s the full scan won at **26.698 ms** versus 28.242 ms for MCAP and 39.095 ms for SensorLake. Building the sidecar cost another 12.035 ms once. [Raw results](docs/data/robot.json)
+
+In the [ordered-selection replay](docs/dense.md) on the same recording, MCAP led at 0.5 s (0.944 versus 1.032 ms). At 60 s SensorLake's 2.737 ms and MCAP's 2.758 ms had overlapping middle halves and the leader varied across runs. At 600 s SensorLake improved from 28.462 to 27.070 ms in the paired comparison but still trailed scan (20.808 ms) and MCAP (21.847 ms). The 132,525-byte sidecar added 24.7% and cost 10.461 ms to build. MCAP skips chunk CRC prevalidation. SensorLake and scan keep it enabled. These warm runs on one small synchronous recording cannot predict general robotics performance.
 
 On generated data, the best of [10 measured windows](site/data/runs/benchmarks.json) ran **47.9x faster** at the median. For the 0.5 s window starting at 58.453 s, the index decoded 20 of 7,428 messages and decompressed 1.69% of the full scan's bytes. Median latency fell from 53.49 ms to 1.12 ms. All 10 outputs matched the full scan, which was faster for the 59.9 s window.
 
