@@ -1,14 +1,35 @@
-# SensorLake Desktop (Tauri)
+# SensorLake portable desktop for Windows x64
 
-This Tauri 2 desktop application replaces the Tk inspector. It loads the SensorLake web UI alongside a local Rust engine panel that invokes the `sensorlake` CLI directly, plus device-code sign-in and one-click Push to Library. Nothing uploads automatically.
+This local build pairs the Tauri panel with the native query engine. The panel generates a simulated recording on each run. For an existing generated file and matching truth, use the separate Tk inspector in the Python wheel. Use the CLI for custom queries. The website is optional.
 
-## Build from source
+## Build and install
 
-```sh
-cargo build --release --locked -p sensorlake-cli
-cd desktop
-npm install
-npm run build
+Use PowerShell at the repository root on Windows x64 with the pinned Rust toolchain, MSVC C++ build tools, Windows SDK and WebView2 Runtime. The first build needs Cargo dependencies. Once cached, both locked builds can run with Cargo offline. No Node, Python, server or account is required to run the portable app.
+
+```powershell
+.\desktop\package.ps1
+Expand-Archive .\artifacts\SensorLake-portable.zip "$env:LOCALAPPDATA\SensorLake Local"
+& "$env:LOCALAPPDATA\SensorLake Local\sensorlake-desktop.exe"
 ```
 
-Unsigned v0.2.0 installers trigger Windows SmartScreen and macOS Gatekeeper warnings. On Windows, choose More info and Run anyway.
+Use a fresh destination. Keep both executables together. This is an unsigned local build. Follow system security policy. If startup fails, check WebView2 and that extraction completed. A missing engine error names the expected path. Restore the matching executable from the archive. An explicit SENSORLAKE_BIN overrides the sibling for development. Clear an obsolete override and relaunch. The app does not search the current folder or PATH. A standalone Tauri build does not package the CLI.
+
+## Run offline
+
+Leave Load UI and the account controls alone. Choose **Run local query** with seed 7, duration 30 s and start 2000 ms. Use whole numbers, 10 to 600 seconds and a start that leaves 500 ms. The panel generates MCAP and truth, indexes and inspects the recording, then queries ten rows 50 ms apart with nearest alignment, 40 ms tolerance and known clock corrections. It prints paths and the measured I/O report. Editing a field or starting another run clears the previous result.
+
+Each attempt uses a new temporary directory. Copy the directory elsewhere to retain the data. Remove unwanted runs when done. To repeat the native query from a PowerShell session in the run directory, use fresh output names.
+
+```powershell
+$cli = "$env:LOCALAPPDATA\SensorLake Local\sensorlake.exe"
+& $cli query recording.mcap --spec spec.json --out replay.arrow --report replay.json --include-chunks
+Get-Content replay.json
+```
+
+Check $LASTEXITCODE before reading results. Exit 2 means fix the request. For exit 3 confirm the intended recording and matching timing metadata, then run `& $cli index recording.mcap` and repeat the query. This replaces the sidecar, leaving the recording untouched. Exit 4 indicates an unusable recording. Keep the original and investigate corruption. Failed queries may leave older files at reused output paths.
+
+## Reproduce the Windows smoke
+
+Run `node --test desktop/panel.test.mjs` for the separate callback test of input handling and retry state. CI runs that test and builds the Windows archive. The following GUI check runs locally.
+
+With a graphical session and Python 3.11 with PyArrow on PATH, run `.\desktop\panel.ps1` after packaging. It extracts to a unique directory with spaces, removes the engine override and restricts PATH for the app. Windows UI Automation invokes the actual WebView2 button, checks missing-engine feedback and retries. The CLI test uses a mismatched sidecar on a copy and checks explicit recovery, malformed input and the recording hash. PyArrow compares all three outputs. The script prints the disposable working directory and leaves it for inspection. No installer, signing or website is involved.

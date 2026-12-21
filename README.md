@@ -4,11 +4,11 @@
 
 Camera frames, IMU samples and point clouds arrive at different rates and on clocks that disagree. SensorLake indexes an MCAP recording once, selects the chunks needed for a window, and returns an Arrow table with explicit gaps, frame reuse and I/O accounting.
 
-**Rust / MCAP / zstd / Arrow IPC / Python Tk desktop** | **Measured on real robot readings and generated data** | **Independent Python acceptance reference**
+**Rust / MCAP / zstd / Arrow IPC / Tauri and Tk desktops** | **Measured on real robot readings and generated data** | **Independent Python acceptance reference**
 
 [Sahil Regonda](https://github.com/Shmy1234) | [Website](#website) | [Desktop inspector](#desktop-inspector) | [Benchmark method](docs/demo-results.md)
 
-This repository contains a working Rust query engine, its CLI and a native desktop inspector. The bundled demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
+This repository contains a working Rust query engine, its CLI, a Windows Tauri demo panel and a Python Tk recording inspector. The bundled demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
 
 ## In short
 
@@ -49,7 +49,7 @@ The full-decode baseline uses the same alignment logic as the indexed engine. Th
 
 - **Decode-aware temporal selection.** A fingerprinted sidecar narrows the chunks to read; the store verifies checksums and reports actual decompression. Mixed-topic chunks remain indivisible, and near-full queries can be slower than scanning.
 - **Explicit clock alignment.** Supplied per-topic offsets align disagreeing clocks. Nearest samples use earlier-sample tie breaking; bounded interpolation, gaps and frame reuse stay explicit. Offset correction does not estimate clock drift.
-- **Separate estimates from execution.** Query lab plans from timestamps; Chunk replay displays recorded Rust reads and rejects inconsistent fingerprints, chunk sizes or row counts. The UI never claims to execute a Rust query.
+- **Separate estimates from execution.** Query lab plans from timestamps; Chunk replay displays recorded Rust reads and rejects inconsistent fingerprints, chunk sizes or row counts. These website views use recorded data. The local desktops execute the CLI.
 - Seeded JPEG camera, JSON IMU and binary XYZI lidar recordings with zstd compression and chunk CRCs.
 - Atomic Arrow IPC output plus a JSON I/O report; invalid requests, stale indexes and corrupt recordings have distinct exit codes.
 - Recording inspection, a full-decode baseline, repeated latency measurements and ground-truth alignment-error analysis.
@@ -66,6 +66,7 @@ flowchart LR
     GEN --> MCAP["MCAP recording"]
     MCAP --> STORE
     CLI --> JSON["inspect + benchmark JSON"]
+    PANEL["Tauri local demo"] --> CLI
     DESK["Tk desktop inspector"] --> SPEC["query.json"]
     SPEC --> CLI
 ```
@@ -76,6 +77,7 @@ flowchart LR
 | [sensorlake-store](crates/sensorlake-store) | Temporal sidecars, selective reads, CRC and Arrow output |
 | [sensorlake-gen](crates/sensorlake-gen) | Seeded MCAP fixtures and independent generator truth |
 | [sensorlake-cli](crates/sensorlake-cli) | Inspection, queries, full-scan baseline and benchmarks |
+| [desktop](desktop/README.md) | Windows portable Tauri panel with its own CLI copy |
 | [src/sensorlake](src/sensorlake) | Python adapter over the CLI and Tk desktop inspector |
 
 Core logic performs no I/O. The generator shares no code with the query path. Store owns recording access and serialization; the CLI composes them. The desktop inspector only displays results the Rust CLI measured. [Specification](docs/spec.md) · [Architecture](docs/architecture.md) · [Desktop](docs/desktop.md).
@@ -104,7 +106,9 @@ Without `DATABASE_URL` the site uses an embedded PGlite database. The dev server
 
 ## Desktop inspector
 
-For a packaged install, see [usage](USAGE.md). Build on each target OS with the pinned Rust toolchain and CPython 3.11 with Tk. Run `python scripts/package.py --smoke` from the repository root (on headless Linux use `xvfb-run -a python scripts/package.py --smoke`). This builds with one Cargo job, writes a CLI ZIP and platform wheel under `artifacts/release/`, then installs into a temporary environment and opens and closes the native inspector. The wheel installs both commands and requires PyArrow. The ZIP runs independently.
+**Windows offline demo.** Build the [portable Tauri package](desktop/README.md) with `.\desktop\package.ps1`, extract the ZIP to a fresh directory and launch `sensorlake-desktop.exe` beside `sensorlake.exe`. Use Run local query. Each run generates a simulated recording and returns the Arrow and report paths. WebView2 is required. Leave Load UI, sign-in and Push unused for local work.
+
+**Tk inspector and standalone CLI.** To open a generated recording and its truth file or seek repeatedly, use the [Python wheel](USAGE.md). Its launcher also uses the name `sensorlake-desktop`. Use the virtual environment path to select Tk. Build on each target OS with the pinned Rust toolchain and CPython 3.11 with Tk. Run `python scripts/package.py --smoke` from the repository root (on headless Linux use `xvfb-run -a python scripts/package.py --smoke`). This builds with one Cargo job, writes a CLI ZIP and platform wheel under `artifacts/release/`, then installs into a temporary environment and opens and closes the native inspector. The wheel installs both commands and requires PyArrow. The ZIP runs independently.
 
 For development on Windows with Python 3.11+ and Tk, run
 
