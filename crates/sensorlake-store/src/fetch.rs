@@ -1,10 +1,11 @@
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::HashMap;
 
 use sensorlake_core::column::PayloadSource;
 
 use crate::chunk::scan_chunk;
 use crate::error::StoreError;
 use crate::recording::Recording;
+use crate::selection::{Wanted, group_by_chunk};
 use crate::sidecar::Sidecar;
 
 #[derive(Debug, Default)]
@@ -29,32 +30,6 @@ pub struct Fetched {
     pub counters: DecodeCounters,
 }
 
-type Wanted = HashMap<(usize, i64), VecDeque<usize>>;
-
-fn group_by_chunk(
-    sidecar: &Sidecar,
-    needed: &[(usize, Vec<usize>)],
-) -> Result<BTreeMap<u32, Wanted>, StoreError> {
-    let mut chunks: BTreeMap<u32, Wanted> = BTreeMap::new();
-    for (topic_at, samples) in needed {
-        let topic = &sidecar.topics[*topic_at];
-        for sample in samples {
-            let (chunk, log_ns) = topic
-                .chunk
-                .get(*sample)
-                .zip(topic.log_ns.get(*sample))
-                .ok_or_else(|| StoreError::IndexStale("a sample is out of range".into()))?;
-            let queue = chunks
-                .entry(*chunk)
-                .or_default()
-                .entry((*topic_at, *log_ns))
-                .or_default();
-            measured!(enqueue, queue.push_back(*sample));
-        }
-    }
-    Ok(chunks)
-}
-
 fn collect_chunk(
     bytes: &[u8],
     by_channel: &HashMap<u16, usize>,
@@ -68,12 +43,7 @@ fn collect_chunk(
             else {
                 return Ok(());
             };
-            if let Some(sample) = measured!(
-                lookup,
-                wanted
-                    .get_mut(&(*topic_at, log_ns))
-                    .and_then(VecDeque::pop_front)
-            ) {
+            if let Some(sample) = measured!(lookup, wanted.take(*topic_at, log_ns)) {
                 measured!(
                     copy_insert,
                     fetched.payloads[*topic_at].0.insert(sample, data.to_vec())
@@ -86,7 +56,7 @@ fn collect_chunk(
     )?;
     #[cfg(feature = "profile-fetch")]
     measured!(scan_only, scan_chunk(bytes, |_, _, _| Ok(())))?;
-    if wanted.values().any(|samples| !samples.is_empty()) {
+    if wanted.incomplete() {
         return Err(StoreError::recording(
             "an indexed message is missing from its chunk",
         ));
@@ -110,6 +80,9 @@ pub fn fetch(
             .collect(),
         counters: DecodeCounters::default(),
     };
+    for (topic, samples) in needed {
+        fetched.payloads[*topic].0.reserve(samples.len());
+    }
     for (chunk_at, wanted) in measured!(group, group_by_chunk(sidecar, needed))? {
         let chunk_at = usize::try_from(chunk_at).unwrap_or(usize::MAX);
         let entry = sidecar

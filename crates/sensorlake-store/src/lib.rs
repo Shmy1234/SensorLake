@@ -17,6 +17,8 @@ macro_rules! measured {
 mod arrow_out;
 mod chunk;
 mod codec;
+#[cfg(test)]
+mod duplicates;
 pub mod error;
 mod fetch;
 mod files;
@@ -26,6 +28,7 @@ pub mod official;
 pub mod query;
 pub mod read_back;
 pub mod recording;
+mod selection;
 pub mod sidecar;
 #[cfg(test)]
 mod test_support;
