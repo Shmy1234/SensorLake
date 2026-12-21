@@ -1,0 +1,2543 @@
+{
+  "build_ns": [
+    10317800,
+    10420700,
+    10943500,
+    9499000,
+    10592600,
+    11361500,
+    11203100,
+    10013500,
+    11418800,
+    11862100,
+    11166100,
+    10041900,
+    11042200,
+    10503300,
+    11684000,
+    11546600,
+    10955800,
+    10762400,
+    10209900,
+    10110100,
+    10209900,
+    9480100,
+    9046000,
+    9149700,
+    8906000,
+    9025600,
+    10587800,
+    9500100,
+    8959200,
+    10126200
+  ],
+  "chunk_crc": {
+    "mcap": false,
+    "scan": true,
+    "sensorlake": true
+  },
+  "mcap_bytes": 536025,
+  "mcap_sha256": "d3bc8e4dfe547a2c75425ca0b0ace5d226af3568759f0524e8cb975f456c213d",
+  "sidecar_bytes": 132525,
+  "windows": [
+    {
+      "all_equal": true,
+      "io": [
+        {
+          "io": {
+            "bytes_decompressed": 32825,
+            "index_bytes_read": 132525,
+            "messages_decoded": 10,
+            "payload_bytes_decoded": 795,
+            "recording_bytes_read": 13733
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 32825,
+            "index_bytes_read": 0,
+            "messages_decoded": 10,
+            "payload_bytes_decoded": 795,
+            "recording_bytes_read": 13709
+          },
+          "reader": "mcap"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 0,
+            "messages_decoded": 10912,
+            "payload_bytes_decoded": 859510,
+            "recording_bytes_read": 364222
+          },
+          "reader": "scan"
+        }
+      ],
+      "query": {
+        "count": 10,
+        "period_ns": 50000000,
+        "start_ns": 300000000000,
+        "topics": [
+          {
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "topic": "/sonar"
+          },
+          {
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "topic": "/motion"
+          }
+        ]
+      },
+      "runs": [
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 205,
+              "bytes_allocated": 74416,
+              "bytes_deallocated": 69270,
+              "calls": 1,
+              "ns": 935300,
+              "reallocations": 27
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "mcap"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 11403,
+              "bytes_allocated": 4306833,
+              "bytes_deallocated": 4301687,
+              "calls": 1,
+              "ns": 11265700,
+              "reallocations": 151
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "scan"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 10,
+              "bytes_allocated": 795,
+              "bytes_deallocated": 0,
+              "calls": 10,
+              "ns": 2900,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 1451,
+              "calls": 1,
+              "ns": 900,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 660,
+              "calls": 1,
+              "ns": 200,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 2,
+              "bytes_allocated": 512,
+              "bytes_deallocated": 0,
+              "calls": 10,
+              "ns": 1400,
+              "reallocations": 2
+            },
+            "group": {
+              "allocations": 4,
+              "bytes_allocated": 1244,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 6100,
+              "reallocations": 2
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 298,
+              "ns": 20900,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 230,
+              "bytes_allocated": 385260,
+              "bytes_deallocated": 380114,
+              "calls": 1,
+              "ns": 1125600,
+              "reallocations": 31
+            },
+            "read": {
+              "allocations": 1,
+              "bytes_allocated": 9787,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 18800,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 15,
+              "bytes_allocated": 43467,
+              "bytes_deallocated": 42672,
+              "calls": 1,
+              "ns": 227700,
+              "reallocations": 3
+            },
+            "scan_only": {
+              "allocations": 5,
+              "bytes_allocated": 42672,
+              "bytes_deallocated": 42672,
+              "calls": 1,
+              "ns": 116900,
+              "reallocations": 3
+            }
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 11403,
+              "bytes_allocated": 4306833,
+              "bytes_deallocated": 4301687,
+              "calls": 1,
+              "ns": 10834800,
+              "reallocations": 151
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "scan"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 10,
+              "bytes_allocated": 795,
+              "bytes_deallocated": 0,
+              "calls": 10,
+              "ns": 2500,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 1451,
+              "calls": 1,
+              "ns": 700,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 660,
+              "calls": 1,
+              "ns": 200,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 2,
+              "bytes_allocated": 512,
+              "bytes_deallocated": 0,
+              "calls": 10,
+              "ns": 1000,
+              "reallocations": 2
+            },
+            "group": {
+              "allocations": 4,
+              "bytes_allocated": 1244,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 4500,
+              "reallocations": 2
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 298,
+              "ns": 22100,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 230,
+              "bytes_allocated": 385260,
+              "bytes_deallocated": 380114,
+              "calls": 1,
+              "ns": 1086500,
+              "reallocations": 31
+            },
+            "read": {
+              "allocations": 1,
+              "bytes_allocated": 9787,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 14300,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 15,
+              "bytes_allocated": 43467,
+              "bytes_deallocated": 42672,
+              "calls": 1,
+              "ns": 216800,
+              "reallocations": 3
+            },
+            "scan_only": {
+              "allocations": 5,
+              "bytes_allocated": 42672,
+              "bytes_deallocated": 42672,
+              "calls": 1,
+              "ns": 145400,
+              "reallocations": 3
+            }
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 205,
+              "bytes_allocated": 74416,
+              "bytes_deallocated": 69270,
+              "calls": 1,
+              "ns": 1122800,
+              "reallocations": 27
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "mcap"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 10,
+              "bytes_allocated": 795,
+              "bytes_deallocated": 0,
+              "calls": 10,
+              "ns": 2500,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 1451,
+              "calls": 1,
+              "ns": 141900,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 660,
+              "calls": 1,
+              "ns": 300,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 2,
+              "bytes_allocated": 512,
+              "bytes_deallocated": 0,
+              "calls": 10,
+              "ns": 700,
+              "reallocations": 2
+            },
+            "group": {
+              "allocations": 4,
+              "bytes_allocated": 1244,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 4700,
+              "reallocations": 2
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 298,
+              "ns": 23600,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 230,
+              "bytes_allocated": 385260,
+              "bytes_deallocated": 380114,
+              "calls": 1,
+              "ns": 1101400,
+              "reallocations": 31
+            },
+            "read": {
+              "allocations": 1,
+              "bytes_allocated": 9787,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 16700,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 15,
+              "bytes_allocated": 43467,
+              "bytes_deallocated": 42672,
+              "calls": 1,
+              "ns": 214500,
+              "reallocations": 3
+            },
+            "scan_only": {
+              "allocations": 5,
+              "bytes_allocated": 42672,
+              "bytes_deallocated": 42672,
+              "calls": 1,
+              "ns": 109900,
+              "reallocations": 3
+            }
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 205,
+              "bytes_allocated": 74416,
+              "bytes_deallocated": 69270,
+              "calls": 1,
+              "ns": 828400,
+              "reallocations": 27
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "mcap"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 11403,
+              "bytes_allocated": 4306833,
+              "bytes_deallocated": 4301687,
+              "calls": 1,
+              "ns": 7876800,
+              "reallocations": 151
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "scan"
+        }
+      ],
+      "topics": [
+        {
+          "missing": 2,
+          "present": 8,
+          "reused": 3,
+          "topic": "/motion"
+        },
+        {
+          "missing": 0,
+          "present": 10,
+          "reused": 5,
+          "topic": "/sonar"
+        }
+      ]
+    },
+    {
+      "all_equal": true,
+      "io": [
+        {
+          "io": {
+            "bytes_decompressed": 131470,
+            "index_bytes_read": 132525,
+            "messages_decoded": 1081,
+            "payload_bytes_decoded": 85216,
+            "recording_bytes_read": 43095
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 131470,
+            "index_bytes_read": 0,
+            "messages_decoded": 1082,
+            "payload_bytes_decoded": 85228,
+            "recording_bytes_read": 42912
+          },
+          "reader": "mcap"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 0,
+            "messages_decoded": 10912,
+            "payload_bytes_decoded": 859510,
+            "recording_bytes_read": 364222
+          },
+          "reader": "scan"
+        }
+      ],
+      "query": {
+        "count": 1200,
+        "period_ns": 50000000,
+        "start_ns": 270000000000,
+        "topics": [
+          {
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "topic": "/sonar"
+          },
+          {
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "topic": "/motion"
+          }
+        ]
+      },
+      "runs": [
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 1461,
+              "bytes_allocated": 850488,
+              "bytes_deallocated": 591662,
+              "calls": 1,
+              "ns": 3430000,
+              "reallocations": 83
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "mcap"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 11579,
+              "bytes_allocated": 4752205,
+              "bytes_deallocated": 4493379,
+              "calls": 1,
+              "ns": 13533400,
+              "reallocations": 179
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "scan"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 1081,
+              "bytes_allocated": 85216,
+              "bytes_deallocated": 0,
+              "calls": 1081,
+              "ns": 337900,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 152928,
+              "calls": 1,
+              "ns": 82000,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 49744,
+              "calls": 4,
+              "ns": 1900,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 8,
+              "bytes_allocated": 49152,
+              "bytes_deallocated": 0,
+              "calls": 1081,
+              "ns": 76600,
+              "reallocations": 44
+            },
+            "group": {
+              "allocations": 13,
+              "bytes_allocated": 50328,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 237400,
+              "reallocations": 44
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 1198,
+              "ns": 155600,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 3703,
+              "bytes_allocated": 1394697,
+              "bytes_deallocated": 1135871,
+              "calls": 1,
+              "ns": 4660300,
+              "reallocations": 133
+            },
+            "read": {
+              "allocations": 4,
+              "bytes_allocated": 39149,
+              "bytes_deallocated": 0,
+              "calls": 4,
+              "ns": 117100,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 1101,
+              "bytes_allocated": 256075,
+              "bytes_deallocated": 170859,
+              "calls": 4,
+              "ns": 1567700,
+              "reallocations": 12
+            },
+            "scan_only": {
+              "allocations": 20,
+              "bytes_allocated": 170859,
+              "bytes_deallocated": 170859,
+              "calls": 4,
+              "ns": 597100,
+              "reallocations": 12
+            }
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 11579,
+              "bytes_allocated": 4752205,
+              "bytes_deallocated": 4493379,
+              "calls": 1,
+              "ns": 13128200,
+              "reallocations": 179
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "scan"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 1081,
+              "bytes_allocated": 85216,
+              "bytes_deallocated": 0,
+              "calls": 1081,
+              "ns": 273700,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 152928,
+              "calls": 1,
+              "ns": 112400,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 49744,
+              "calls": 4,
+              "ns": 1800,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 8,
+              "bytes_allocated": 49152,
+              "bytes_deallocated": 0,
+              "calls": 1081,
+              "ns": 64600,
+              "reallocations": 44
+            },
+            "group": {
+              "allocations": 13,
+              "bytes_allocated": 50328,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 201600,
+              "reallocations": 44
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 1198,
+              "ns": 136400,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 3703,
+              "bytes_allocated": 1394697,
+              "bytes_deallocated": 1135871,
+              "calls": 1,
+              "ns": 3989000,
+              "reallocations": 133
+            },
+            "read": {
+              "allocations": 4,
+              "bytes_allocated": 39149,
+              "bytes_deallocated": 0,
+              "calls": 4,
+              "ns": 69700,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 1101,
+              "bytes_allocated": 256075,
+              "bytes_deallocated": 170859,
+              "calls": 4,
+              "ns": 1301700,
+              "reallocations": 12
+            },
+            "scan_only": {
+              "allocations": 20,
+              "bytes_allocated": 170859,
+              "bytes_deallocated": 170859,
+              "calls": 4,
+              "ns": 502700,
+              "reallocations": 12
+            }
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 1461,
+              "bytes_allocated": 850488,
+              "bytes_deallocated": 591662,
+              "calls": 1,
+              "ns": 2754600,
+              "reallocations": 83
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "mcap"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 1081,
+              "bytes_allocated": 85216,
+              "bytes_deallocated": 0,
+              "calls": 1081,
+              "ns": 222000,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 152928,
+              "calls": 1,
+              "ns": 92500,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 49744,
+              "calls": 4,
+              "ns": 800,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 8,
+              "bytes_allocated": 49152,
+              "bytes_deallocated": 0,
+              "calls": 1081,
+              "ns": 81100,
+              "reallocations": 44
+            },
+            "group": {
+              "allocations": 13,
+              "bytes_allocated": 50328,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 266800,
+              "reallocations": 44
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 1198,
+              "ns": 111600,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 3703,
+              "bytes_allocated": 1394697,
+              "bytes_deallocated": 1135871,
+              "calls": 1,
+              "ns": 3535700,
+              "reallocations": 133
+            },
+            "read": {
+              "allocations": 4,
+              "bytes_allocated": 39149,
+              "bytes_deallocated": 0,
+              "calls": 4,
+              "ns": 78700,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 1101,
+              "bytes_allocated": 256075,
+              "bytes_deallocated": 170859,
+              "calls": 4,
+              "ns": 1056700,
+              "reallocations": 12
+            },
+            "scan_only": {
+              "allocations": 20,
+              "bytes_allocated": 170859,
+              "bytes_deallocated": 170859,
+              "calls": 4,
+              "ns": 387200,
+              "reallocations": 12
+            }
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 1461,
+              "bytes_allocated": 850488,
+              "bytes_deallocated": 591662,
+              "calls": 1,
+              "ns": 2763300,
+              "reallocations": 83
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "mcap"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 11579,
+              "bytes_allocated": 4752205,
+              "bytes_deallocated": 4493379,
+              "calls": 1,
+              "ns": 11883300,
+              "reallocations": 179
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "scan"
+        }
+      ],
+      "topics": [
+        {
+          "missing": 300,
+          "present": 900,
+          "reused": 360,
+          "topic": "/motion"
+        },
+        {
+          "missing": 0,
+          "present": 1200,
+          "reused": 659,
+          "topic": "/sonar"
+        }
+      ]
+    },
+    {
+      "all_equal": true,
+      "io": [
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 132525,
+            "messages_decoded": 10801,
+            "payload_bytes_decoded": 850857,
+            "recording_bytes_read": 360276
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 0,
+            "messages_decoded": 10802,
+            "payload_bytes_decoded": 850873,
+            "recording_bytes_read": 358344
+          },
+          "reader": "mcap"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 0,
+            "messages_decoded": 10912,
+            "payload_bytes_decoded": 859510,
+            "recording_bytes_read": 364222
+          },
+          "reader": "scan"
+        }
+      ],
+      "query": {
+        "count": 12000,
+        "period_ns": 50000000,
+        "start_ns": 0,
+        "topics": [
+          {
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "topic": "/sonar"
+          },
+          {
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "topic": "/motion"
+          }
+        ]
+      },
+      "runs": [
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 12868,
+              "bytes_allocated": 8217147,
+              "bytes_deallocated": 4518897,
+              "calls": 1,
+              "ns": 21660000,
+              "reallocations": 109
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "mcap"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 13199,
+              "bytes_allocated": 9902413,
+              "bytes_deallocated": 6204163,
+              "calls": 1,
+              "ns": 18992000,
+              "reallocations": 192
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "scan"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 10801,
+              "bytes_allocated": 850857,
+              "bytes_deallocated": 0,
+              "calls": 10801,
+              "ns": 2750700,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 1391657,
+              "calls": 1,
+              "ns": 1483500,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 596324,
+              "calls": 37,
+              "ns": 284500,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 74,
+              "bytes_allocated": 590848,
+              "bytes_deallocated": 0,
+              "calls": 10801,
+              "ns": 671900,
+              "reallocations": 436
+            },
+            "group": {
+              "allocations": 117,
+              "bytes_allocated": 599924,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 1799700,
+              "reallocations": 436
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 10912,
+              "ns": 1547200,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 35304,
+              "bytes_allocated": 12138749,
+              "bytes_deallocated": 8440499,
+              "calls": 1,
+              "ns": 34209400,
+              "reallocations": 743
+            },
+            "read": {
+              "allocations": 37,
+              "bytes_allocated": 356330,
+              "bytes_deallocated": 0,
+              "calls": 37,
+              "ns": 622200,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 10990,
+              "bytes_allocated": 2407301,
+              "bytes_deallocated": 1556444,
+              "calls": 37,
+              "ns": 11871700,
+              "reallocations": 111
+            },
+            "scan_only": {
+              "allocations": 189,
+              "bytes_allocated": 1556444,
+              "bytes_deallocated": 1556444,
+              "calls": 37,
+              "ns": 4614000,
+              "reallocations": 111
+            }
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 13199,
+              "bytes_allocated": 9902413,
+              "bytes_deallocated": 6204163,
+              "calls": 1,
+              "ns": 23230800,
+              "reallocations": 192
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "scan"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 10801,
+              "bytes_allocated": 850857,
+              "bytes_deallocated": 0,
+              "calls": 10801,
+              "ns": 5844200,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 1391657,
+              "calls": 1,
+              "ns": 3410800,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 596324,
+              "calls": 37,
+              "ns": 322100,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 74,
+              "bytes_allocated": 590848,
+              "bytes_deallocated": 0,
+              "calls": 10801,
+              "ns": 1210600,
+              "reallocations": 436
+            },
+            "group": {
+              "allocations": 117,
+              "bytes_allocated": 599924,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 3152100,
+              "reallocations": 436
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 10912,
+              "ns": 2335500,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 35304,
+              "bytes_allocated": 12138749,
+              "bytes_deallocated": 8440499,
+              "calls": 1,
+              "ns": 47956400,
+              "reallocations": 743
+            },
+            "read": {
+              "allocations": 37,
+              "bytes_allocated": 356330,
+              "bytes_deallocated": 0,
+              "calls": 37,
+              "ns": 797500,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 10990,
+              "bytes_allocated": 2407301,
+              "bytes_deallocated": 1556444,
+              "calls": 37,
+              "ns": 17469300,
+              "reallocations": 111
+            },
+            "scan_only": {
+              "allocations": 189,
+              "bytes_allocated": 1556444,
+              "bytes_deallocated": 1556444,
+              "calls": 37,
+              "ns": 5593900,
+              "reallocations": 111
+            }
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 12868,
+              "bytes_allocated": 8217147,
+              "bytes_deallocated": 4518897,
+              "calls": 1,
+              "ns": 24274700,
+              "reallocations": 109
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "mcap"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 10801,
+              "bytes_allocated": 850857,
+              "bytes_deallocated": 0,
+              "calls": 10801,
+              "ns": 3560100,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 1391657,
+              "calls": 1,
+              "ns": 2038700,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 596324,
+              "calls": 37,
+              "ns": 146700,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 74,
+              "bytes_allocated": 590848,
+              "bytes_deallocated": 0,
+              "calls": 10801,
+              "ns": 918400,
+              "reallocations": 436
+            },
+            "group": {
+              "allocations": 117,
+              "bytes_allocated": 599924,
+              "bytes_deallocated": 0,
+              "calls": 1,
+              "ns": 2528000,
+              "reallocations": 436
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 10912,
+              "ns": 1621900,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 35304,
+              "bytes_allocated": 12138749,
+              "bytes_deallocated": 8440499,
+              "calls": 1,
+              "ns": 38072600,
+              "reallocations": 743
+            },
+            "read": {
+              "allocations": 37,
+              "bytes_allocated": 356330,
+              "bytes_deallocated": 0,
+              "calls": 37,
+              "ns": 737900,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 10990,
+              "bytes_allocated": 2407301,
+              "bytes_deallocated": 1556444,
+              "calls": 37,
+              "ns": 14641700,
+              "reallocations": 111
+            },
+            "scan_only": {
+              "allocations": 189,
+              "bytes_allocated": 1556444,
+              "bytes_deallocated": 1556444,
+              "calls": 37,
+              "ns": 4811500,
+              "reallocations": 111
+            }
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 12868,
+              "bytes_allocated": 8217147,
+              "bytes_deallocated": 4518897,
+              "calls": 1,
+              "ns": 20457000,
+              "reallocations": 109
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "mcap"
+        },
+        {
+          "profile": {
+            "copy_insert": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_payloads": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "drop_selection": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "enqueue": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "group": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "lookup": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "query": {
+              "allocations": 13199,
+              "bytes_allocated": 9902413,
+              "bytes_deallocated": 6204163,
+              "calls": 1,
+              "ns": 18766900,
+              "reallocations": 192
+            },
+            "read": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            },
+            "scan_only": {
+              "allocations": 0,
+              "bytes_allocated": 0,
+              "bytes_deallocated": 0,
+              "calls": 0,
+              "ns": 0,
+              "reallocations": 0
+            }
+          },
+          "reader": "scan"
+        }
+      ],
+      "topics": [
+        {
+          "missing": 3000,
+          "present": 9000,
+          "reused": 3600,
+          "topic": "/motion"
+        },
+        {
+          "missing": 0,
+          "present": 12000,
+          "reused": 6599,
+          "topic": "/sonar"
+        }
+      ]
+    }
+  ]
+}
