@@ -10,7 +10,7 @@ use crate::chunk::scan_chunk;
 use crate::error::StoreError;
 use crate::fetch::TopicPayloads;
 use crate::index::topic_skeletons;
-use crate::query::{QueryOutput, resolve};
+use crate::query::{Phase, QueryOutput, resolve};
 use crate::recording::Recording;
 use crate::sidecar::TopicIndex;
 
@@ -59,24 +59,30 @@ fn decode_everything(
     Ok((decoded, io))
 }
 
-fn ordered(entry: &mut Decoded) -> (Vec<i64>, TopicPayloads) {
-    entry.messages.sort_by_key(|message| message.0);
-    let log_ns = entry.messages.iter().map(|message| message.0).collect();
-    let payloads = if entry.wanted {
-        let kept = std::mem::take(&mut entry.messages);
-        TopicPayloads(
-            kept.into_iter()
-                .enumerate()
-                .map(|(at, message)| (at, message.1))
-                .collect(),
-        )
-    } else {
-        TopicPayloads::default()
-    };
+pub(crate) type Samples = HashMap<String, Vec<(i64, Vec<u8>)>>;
+
+fn ordered(mut messages: Vec<(i64, Vec<u8>)>) -> (Vec<i64>, TopicPayloads) {
+    messages.sort_by_key(|message| message.0);
+    let log_ns = messages.iter().map(|message| message.0).collect();
+    let payloads = TopicPayloads(
+        messages
+            .into_iter()
+            .enumerate()
+            .map(|(at, message)| (at, message.1))
+            .collect(),
+    );
     (log_ns, payloads)
 }
 
 pub fn run(recording_path: &Path, query: &Query) -> Result<QueryOutput, StoreError> {
+    observe(recording_path, query, |_| {})
+}
+
+pub fn observe(
+    recording_path: &Path,
+    query: &Query,
+    mut phase: impl FnMut(Phase),
+) -> Result<QueryOutput, StoreError> {
     let mut recording = Recording::open(recording_path)?;
     let topics = topic_skeletons(&recording.summary()?)?;
     let infos: Vec<TopicInfo> = topics
@@ -88,10 +94,26 @@ pub fn run(recording_path: &Path, query: &Query) -> Result<QueryOutput, StoreErr
         .collect();
     query.check_topics(&infos)?;
     let requested: Vec<String> = query.topics.iter().map(|t| t.topic.clone()).collect();
-    let (mut decoded, io) = decode_everything(&mut recording, topics, &requested)?;
-    let aligned: HashMap<String, (Vec<i64>, TopicPayloads)> = decoded
-        .iter_mut()
-        .map(|entry| (entry.topic.name.clone(), ordered(entry)))
+    phase(Phase::Decode);
+    let (decoded, io) = decode_everything(&mut recording, topics, &requested)?;
+    let samples = decoded
+        .into_iter()
+        .filter(|entry| entry.wanted)
+        .map(|entry| (entry.topic.name, entry.messages))
+        .collect();
+    finish(query, samples, io, phase)
+}
+
+pub(crate) fn finish(
+    query: &Query,
+    samples: Samples,
+    io: IoReport,
+    mut phase: impl FnMut(Phase),
+) -> Result<QueryOutput, StoreError> {
+    phase(Phase::Align);
+    let aligned: HashMap<_, _> = samples
+        .into_iter()
+        .map(|(name, messages)| (name, ordered(messages)))
         .collect();
     let rows = query.row_times()?;
     let mut named_columns = Vec::new();
@@ -111,7 +133,9 @@ pub fn run(recording_path: &Path, query: &Query) -> Result<QueryOutput, StoreErr
             payloads: &aligned[*name].1,
         })
         .collect();
+    phase(Phase::Arrow);
     let batch = build_batch(&rows, &named)?;
+    phase(Phase::Report);
     let report = Report {
         rows: u64::from(query.count),
         topics: summaries,
@@ -142,6 +166,10 @@ mod tests {
         let spec = query(MIXED);
         let fast = indexed(&path, &spec).unwrap();
         let slow = run(&path, &spec).unwrap();
+        let official = crate::official::run(&path, &spec, |_| {}).unwrap();
+        assert_eq!(fast.batch, official.batch);
+        assert_eq!(fast.report.topics, official.report.topics);
+        assert!(official.report.io.bytes_decompressed < slow.report.io.bytes_decompressed);
         assert_eq!(fast.batch, slow.batch);
         assert_eq!(fast.report.topics, slow.report.topics);
         assert_eq!(slow.report.io.messages_decoded, 100);
@@ -170,6 +198,10 @@ mod tests {
         let fast_empty = indexed(&path, &empty).unwrap();
         let slow_empty = run(&path, &empty).unwrap();
         assert_eq!(fast_empty.batch, slow_empty.batch);
+        assert_eq!(
+            fast_empty.batch,
+            crate::official::run(&path, &empty, |_| {}).unwrap().batch
+        );
         assert_eq!(fast_empty.report.topics, slow_empty.report.topics);
         assert_eq!(fast_empty.report.io.bytes_decompressed, 0);
         assert!(slow_empty.report.io.bytes_decompressed > 0);
@@ -182,6 +214,10 @@ mod tests {
         let fast_shifted = indexed(&path, &shifted).unwrap();
         let slow_shifted = run(&path, &shifted).unwrap();
         assert_eq!(fast_shifted.batch, slow_shifted.batch);
+        assert_eq!(
+            fast_shifted.batch,
+            crate::official::run(&path, &shifted, |_| {}).unwrap().batch
+        );
         assert_eq!(fast_shifted.report.topics, slow_shifted.report.topics);
     }
 }

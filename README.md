@@ -4,11 +4,11 @@
 
 Camera frames, IMU samples and point clouds arrive at different rates and on clocks that disagree. SensorLake indexes an MCAP recording once, selects the chunks needed for a window, and returns an Arrow table with explicit gaps, frame reuse and I/O accounting.
 
-**Rust / MCAP / zstd / Arrow IPC / Python Tk desktop** | **Measured on generated data** | **Independent Python acceptance reference**
+**Rust / MCAP / zstd / Arrow IPC / Python Tk desktop** | **Measured on real robot readings and generated data** | **Independent Python acceptance reference**
 
 [Sahil Regonda](https://github.com/Shmy1234) | [Website](#website) | [Desktop inspector](#desktop-inspector) | [Benchmark method](docs/demo-results.md)
 
-This repository contains a working Rust query engine, its CLI and a native desktop inspector. All demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
+This repository contains a working Rust query engine, its CLI and a native desktop inspector. The bundled demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
 
 ## In short
 
@@ -18,7 +18,9 @@ This repository contains a working Rust query engine, its CLI and a native deskt
 
 ## Headline Performance & Verification Metrics
 
-The best of [10 measured windows](site/data/runs/benchmarks.json) ran **47.9x faster** at the median. For the 0.5 s window starting at 58.453 s, the index decoded 20 of 7,428 messages and decompressed 1.69% of the full scan's bytes. Median latency fell from 53.49 ms to 1.12 ms. All 10 outputs matched the full scan, which was faster for the 59.9 s window.
+On [real SCITOS G5 ultrasound readings](docs/robot.md) with a reconstructed 9 Hz clock, all 270 timed Arrow outputs matched. At 0.5 s the official indexed MCAP reader took **1.022 ms**, SensorLake **1.045 ms** and the full scan **12.689 ms** at the median. The official reader also led at 60 s. At 600 s the full scan won at **26.698 ms** versus 28.242 ms for MCAP and 39.095 ms for SensorLake. Building the sidecar cost another 12.035 ms once. [Raw results](docs/data/robot.json)
+
+On generated data, the best of [10 measured windows](site/data/runs/benchmarks.json) ran **47.9x faster** at the median. For the 0.5 s window starting at 58.453 s, the index decoded 20 of 7,428 messages and decompressed 1.69% of the full scan's bytes. Median latency fell from 53.49 ms to 1.12 ms. All 10 outputs matched the full scan, which was faster for the 59.9 s window.
 
 <!-- demo-results:start -->
 windows/x86_64, 16 logical CPUs, release build, warm cache. Seed 7, generated 60 s recording, 30 timed repeats per case.
