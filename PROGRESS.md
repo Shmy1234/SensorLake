@@ -2,8 +2,10 @@
 
 ## 21 December 2026
 
-Issue #19 replaces per-timestamp queues with ordered selections per chunk and topic. Duplicate tests independently check the last interpolation endpoint, nearest reuse, skipped occurrences across chunks, missing samples and CRC-only damage. The sidecar format and production CRC validation are unchanged.
+Issue #21 adds a [portable Windows x64 Tauri demo](desktop/README.md). Extract the pair of executables together. The panel uses the sibling engine unless SENSORLAKE_BIN explicitly selects another. The [Tk wheel and CLI ZIP](USAGE.md) remain separate. Tk can reopen generated recordings with truth metadata. The website remains optional.
 
-[Results and reproduction](docs/dense.md) compare the f98ed05 queue baseline with d967c14 on the frozen SCITOS workload. Dense read/decode fell from 14.772 to 11.560 ms. SensorLake still trailed both readers at 600 s and lost 0.036 ms at 0.5 s. The control with matched CRC settings used a disposable copy. Allocation diagnostics are separate from timing. The [original report](docs/robot.md) retains its raw evidence and now derives phase medians from nanoseconds.
+On Windows, the packaged WebView2 panel ran from a fresh directory with spaces outside the checkout with only Windows directories on PATH. Windows UI Automation invoked Run local query, verified the missing-engine message and cleared output, restored the sibling and retried. The CLI rejected a mismatched sidecar with exit 3, rebuilt it explicitly, rejected a malformed spec with exit 2 and succeeded on retry. The recording SHA-256 was unchanged. PyArrow compared both panel outputs with the rebuilt query. All three contained the same ten rows starting at 2 s, chunk 2, 295,675 recording bytes and 45,497 index bytes read. The callback test covers invalid numeric inputs separately.
 
-Run the standard verification with the approved protected-change label for Cargo.lock and the additional CI lint step. The next performance question is the cost of individual payload copies and the remaining planning allocations. Keep the short-window loss visible.
+Run the package and GUI scripts separately from the root verification gate. CI adds the callback test and portable build to the Windows distribution job. The protected-change label covers the workflow. No installer, Linux or macOS Tauri build, sign-in, upload or hosted UI was tested. The existing CRC path and independent acceptance reference are unchanged.
+
+The [dense study](docs/dense.md) now rounds the two upper quartiles directly from the original samples. The 60 s lead varied. SensorLake still lost at 600 s, despite lower decode time. The [original study](docs/robot.md) and raw observations remain intact.

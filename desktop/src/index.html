@@ -58,6 +58,7 @@
       label { display: block; font-size: 12px; color: var(--secondary); margin-bottom: 4px; }
       input {
         width: 100%;
+        box-sizing: border-box;
         padding: 8px 10px;
         border-radius: 8px;
         border: 1px solid var(--divider);
@@ -87,7 +88,9 @@
         border: 1px solid var(--divider);
         font-size: 11px;
         overflow: auto;
-        max-height: 220px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 280px;
       }
       iframe {
         width: 100%;
@@ -136,7 +139,7 @@
           </button>
         </section>
       </aside>
-      <iframe id="webFrame" src="http://127.0.0.1:3000" title="SensorLake Web UI"></iframe>
+      <iframe id="webFrame" srcdoc="<p style='color:#f3ede1;font:16px system-ui;margin:28px'>Run a simulated recording on the left. Load UI connects to the optional website.</p>" title="SensorLake Web UI"></iframe>
     </main>
     <script>
       const invoke = window.__TAURI__?.core?.invoke;
@@ -153,26 +156,46 @@
       let accessToken = null;
 
       document.getElementById("loadSiteBtn").addEventListener("click", () => {
+        webFrame.removeAttribute("srcdoc");
         webFrame.src = siteUrlEl.value;
       });
 
-      document.getElementById("runLocalBtn").addEventListener("click", async () => {
+      const runButton = document.getElementById("runLocalBtn");
+      const fields = ["seedInput", "durationInput", "startInput"].map(id => document.getElementById(id));
+
+      function clearRun() {
+        lastRun = null;
+        pushBtn.disabled = true;
+        engineStatus.textContent = "";
+        engineOut.textContent = "No local run yet.";
+      }
+
+      fields.forEach(field => field.addEventListener("input", clearRun));
+      runButton.addEventListener("click", async () => {
+        clearRun();
+        const [seed, durationS, startMs] = fields.map(field => field.valueAsNumber);
+        if (![seed, durationS, startMs].every(value => Number.isSafeInteger(value) && value >= 0)) {
+          engineStatus.textContent = "Enter non-negative whole numbers.";
+          return;
+        }
         if (!invoke) {
           engineStatus.textContent = "Run inside Tauri to invoke the local Rust engine.";
           return;
         }
         engineStatus.textContent = "Running sensorlake generate, index, inspect, query...";
+        runButton.disabled = true;
+        fields.forEach(field => field.disabled = true);
         try {
-          lastRun = await invoke("run_local_demo", {
-            seed: Number(document.getElementById("seedInput").value),
-            durationS: Number(document.getElementById("durationInput").value),
-            startMs: Number(document.getElementById("startInput").value),
-          });
+          lastRun = await invoke("run_local_demo", { seed, durationS, startMs });
           engineStatus.textContent = "Local run complete.";
-          engineOut.textContent = JSON.stringify(lastRun.query_report, null, 2);
-          pushBtn.disabled = !(accessToken && lastRun);
+          const { recording_path, arrow_path, report_path, query_report } = lastRun;
+          engineOut.textContent = JSON.stringify({ recording_path, arrow_path, report_path, query_report }, null, 2);
+          pushBtn.disabled = !accessToken;
         } catch (err) {
           engineStatus.textContent = String(err);
+        } finally {
+          runButton.disabled = false;
+          fields.forEach(field => field.disabled = false);
         }
       });
 

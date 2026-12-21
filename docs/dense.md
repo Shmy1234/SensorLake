@@ -8,7 +8,9 @@ The [original study](robot.md) describes the conversion, machine and workload. I
 
 All runs used the same 536,025-byte MCAP, SHA-256 `d3bc8e4dfe547a2c75425ca0b0ace5d226af3568759f0524e8cb975f456c213d`. Each timing run used a locked release build, one warm-up, 30 rounds per window and rotating reader order. Each reader occupied each position ten times. Builds ran sequentially, without cache flushes or CPU isolation. All 270 timed Arrow batches and topic reports per run matched the scan. Starts, tolerances, gaps, reuse and I/O counts matched the original. Both indexed paths still decompressed 32,825, 131,470 and 1,197,863 bytes.
 
-The 132,525-byte sidecar adds 24.7% to storage. Building and atomically replacing it took 11.814 ms before and 10.461 ms after (30-run medians). The builder did not change. Index construction is outside query timing. The 0.5 s SensorLake median rose by 36.35 microseconds, with inclusive quartile ranges of 0.904-1.058 and 0.929-1.183 ms. The 600 s ranges were 27.361-31.080 and 24.835-28.870 ms. The short result warrants monitoring.
+The 132,525-byte sidecar adds 24.7% to storage. Building and atomically replacing it took 11.814 ms before and 10.461 ms after (30-run medians). The builder did not change. Index construction is outside query timing. The 0.5 s SensorLake median rose by 36.35 microseconds, with inclusive quartile ranges of 0.904-1.058 and 0.929-1.182 ms. The 600 s ranges were 27.361-31.080 and 24.835-28.869 ms. The short result warrants monitoring.
+
+For the after run, applying Python statistics.quantiles with method="inclusive" to each reader's 30 total_ns values gives SensorLake upper quartiles of 1,182,450 and 28,869,475 ns at 0.5 and 600 s. At 60 s the middle halves span 2.475-3.032 ms for SensorLake and 2.532-2.994 ms for MCAP. The median order reversed between the original study and this run, then reversed again in the matched control. The 60 s result does not establish a repeatable winner.
 
 ### [Before](data/robot-before.json)
 

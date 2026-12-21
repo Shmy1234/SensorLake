@@ -71,6 +71,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Check local panel retry behavior
+        if: runner.os == 'Windows'
+        run: node --test desktop/panel.test.mjs
+      - name: Build portable Windows desktop and CLI
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\desktop\package.ps1
       - name: Build and exercise isolated installation
         shell: bash
         run: |
