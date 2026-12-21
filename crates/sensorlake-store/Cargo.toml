@@ -12,6 +12,13 @@ arrow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+stats_alloc = { version = "0.1", optional = true }
+
+[features]
+profile-fetch = ["dep:stats_alloc"]
+
+[dev-dependencies]
+sha2 = "0.10"
 
 [lints]
 workspace = true

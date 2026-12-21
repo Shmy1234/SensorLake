@@ -42,6 +42,8 @@ jobs:
           go-version-file: go.mod
       - name: Build CLI for desktop tests
         run: cargo build --release --locked -j1 -p sensorlake-cli
+      - name: Check allocation diagnostics
+        run: cargo clippy --locked -p sensorlake-store --all-targets --features profile-fetch -- -D warnings
       - name: Verify
         env:
           GUARD_BASE: origin/${{ github.base_ref || 'main' }}

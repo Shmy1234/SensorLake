@@ -1,0 +1,2678 @@
+{
+  "build_ns": [
+    15361200,
+    15930600,
+    15690500,
+    14158700,
+    16064500,
+    17977800,
+    15186900,
+    16598900,
+    16004400,
+    19409200,
+    18207800,
+    16992500,
+    16227100,
+    16696100,
+    15423900,
+    13623700,
+    13256400,
+    11959600,
+    10775700,
+    12469700,
+    14306700,
+    14892300,
+    13118200,
+    13377200,
+    13984000,
+    13826700,
+    12957200,
+    13279600,
+    10679400,
+    13033300
+  ],
+  "chunk_crc": {
+    "mcap": false,
+    "scan": false,
+    "sensorlake": false
+  },
+  "mcap_bytes": 536025,
+  "mcap_sha256": "d3bc8e4dfe547a2c75425ca0b0ace5d226af3568759f0524e8cb975f456c213d",
+  "sidecar_bytes": 132525,
+  "windows": [
+    {
+      "all_equal": true,
+      "io": [
+        {
+          "io": {
+            "bytes_decompressed": 32825,
+            "index_bytes_read": 132525,
+            "messages_decoded": 10,
+            "payload_bytes_decoded": 795,
+            "recording_bytes_read": 13733
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 32825,
+            "index_bytes_read": 0,
+            "messages_decoded": 10,
+            "payload_bytes_decoded": 795,
+            "recording_bytes_read": 13709
+          },
+          "reader": "mcap"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 0,
+            "messages_decoded": 10912,
+            "payload_bytes_decoded": 859510,
+            "recording_bytes_read": 364222
+          },
+          "reader": "scan"
+        }
+      ],
+      "query": {
+        "count": 10,
+        "period_ns": 50000000,
+        "start_ns": 300000000000,
+        "topics": [
+          {
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "topic": "/sonar"
+          },
+          {
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "topic": "/motion"
+          }
+        ]
+      },
+      "runs": [
+        {
+          "align_ns": 18600,
+          "arrow_ns": 24200,
+          "decode_ns": 193700,
+          "index_ns": 726900,
+          "reader": "mcap",
+          "report_drop_ns": 75300,
+          "total_ns": 1038700
+        },
+        {
+          "align_ns": 1510500,
+          "arrow_ns": 26200,
+          "decode_ns": 10275100,
+          "index_ns": 176700,
+          "reader": "scan",
+          "report_drop_ns": 1630000,
+          "total_ns": 13618500
+        },
+        {
+          "align_ns": 15100,
+          "arrow_ns": 50700,
+          "decode_ns": 301400,
+          "index_ns": 668700,
+          "reader": "sensorlake",
+          "report_drop_ns": 86000,
+          "total_ns": 1121900
+        },
+        {
+          "align_ns": 1854400,
+          "arrow_ns": 31000,
+          "decode_ns": 11862900,
+          "index_ns": 177900,
+          "reader": "scan",
+          "report_drop_ns": 2031500,
+          "total_ns": 15957700
+        },
+        {
+          "align_ns": 21900,
+          "arrow_ns": 22500,
+          "decode_ns": 313000,
+          "index_ns": 674200,
+          "reader": "sensorlake",
+          "report_drop_ns": 78500,
+          "total_ns": 1110100
+        },
+        {
+          "align_ns": 11500,
+          "arrow_ns": 16900,
+          "decode_ns": 165500,
+          "index_ns": 678600,
+          "reader": "mcap",
+          "report_drop_ns": 63900,
+          "total_ns": 936400
+        },
+        {
+          "align_ns": 9900,
+          "arrow_ns": 14200,
+          "decode_ns": 265900,
+          "index_ns": 571500,
+          "reader": "sensorlake",
+          "report_drop_ns": 86800,
+          "total_ns": 948300
+        },
+        {
+          "align_ns": 12600,
+          "arrow_ns": 19300,
+          "decode_ns": 183800,
+          "index_ns": 708400,
+          "reader": "mcap",
+          "report_drop_ns": 74300,
+          "total_ns": 998400
+        },
+        {
+          "align_ns": 1701200,
+          "arrow_ns": 35800,
+          "decode_ns": 10154100,
+          "index_ns": 171000,
+          "reader": "scan",
+          "report_drop_ns": 1994500,
+          "total_ns": 14056600
+        },
+        {
+          "align_ns": 13700,
+          "arrow_ns": 24500,
+          "decode_ns": 221500,
+          "index_ns": 823000,
+          "reader": "mcap",
+          "report_drop_ns": 63700,
+          "total_ns": 1146400
+        },
+        {
+          "align_ns": 1444300,
+          "arrow_ns": 30400,
+          "decode_ns": 10185800,
+          "index_ns": 201100,
+          "reader": "scan",
+          "report_drop_ns": 1742700,
+          "total_ns": 13604300
+        },
+        {
+          "align_ns": 22200,
+          "arrow_ns": 30500,
+          "decode_ns": 301900,
+          "index_ns": 659000,
+          "reader": "sensorlake",
+          "report_drop_ns": 100300,
+          "total_ns": 1113900
+        },
+        {
+          "align_ns": 1619900,
+          "arrow_ns": 32000,
+          "decode_ns": 10188400,
+          "index_ns": 168100,
+          "reader": "scan",
+          "report_drop_ns": 2435100,
+          "total_ns": 14443500
+        },
+        {
+          "align_ns": 24300,
+          "arrow_ns": 37000,
+          "decode_ns": 343200,
+          "index_ns": 873300,
+          "reader": "sensorlake",
+          "report_drop_ns": 73800,
+          "total_ns": 1351600
+        },
+        {
+          "align_ns": 16200,
+          "arrow_ns": 16700,
+          "decode_ns": 210000,
+          "index_ns": 898100,
+          "reader": "mcap",
+          "report_drop_ns": 67000,
+          "total_ns": 1208000
+        },
+        {
+          "align_ns": 12000,
+          "arrow_ns": 16500,
+          "decode_ns": 377500,
+          "index_ns": 606000,
+          "reader": "sensorlake",
+          "report_drop_ns": 62500,
+          "total_ns": 1074500
+        },
+        {
+          "align_ns": 18500,
+          "arrow_ns": 24100,
+          "decode_ns": 186700,
+          "index_ns": 766200,
+          "reader": "mcap",
+          "report_drop_ns": 37400,
+          "total_ns": 1032900
+        },
+        {
+          "align_ns": 1227900,
+          "arrow_ns": 22000,
+          "decode_ns": 9753100,
+          "index_ns": 158300,
+          "reader": "scan",
+          "report_drop_ns": 1009700,
+          "total_ns": 12171000
+        },
+        {
+          "align_ns": 17900,
+          "arrow_ns": 13200,
+          "decode_ns": 105200,
+          "index_ns": 474000,
+          "reader": "mcap",
+          "report_drop_ns": 26000,
+          "total_ns": 636300
+        },
+        {
+          "align_ns": 1825500,
+          "arrow_ns": 51300,
+          "decode_ns": 7853400,
+          "index_ns": 116800,
+          "reader": "scan",
+          "report_drop_ns": 2081400,
+          "total_ns": 11928400
+        },
+        {
+          "align_ns": 17100,
+          "arrow_ns": 30500,
+          "decode_ns": 312600,
+          "index_ns": 634000,
+          "reader": "sensorlake",
+          "report_drop_ns": 55800,
+          "total_ns": 1050000
+        },
+        {
+          "align_ns": 1899000,
+          "arrow_ns": 42000,
+          "decode_ns": 11008600,
+          "index_ns": 142200,
+          "reader": "scan",
+          "report_drop_ns": 5350800,
+          "total_ns": 18442600
+        },
+        {
+          "align_ns": 24600,
+          "arrow_ns": 35500,
+          "decode_ns": 324600,
+          "index_ns": 833200,
+          "reader": "sensorlake",
+          "report_drop_ns": 113500,
+          "total_ns": 1331400
+        },
+        {
+          "align_ns": 16800,
+          "arrow_ns": 30500,
+          "decode_ns": 229800,
+          "index_ns": 1206400,
+          "reader": "mcap",
+          "report_drop_ns": 105000,
+          "total_ns": 1588500
+        },
+        {
+          "align_ns": 14700,
+          "arrow_ns": 15800,
+          "decode_ns": 335900,
+          "index_ns": 825100,
+          "reader": "sensorlake",
+          "report_drop_ns": 98100,
+          "total_ns": 1289600
+        },
+        {
+          "align_ns": 16200,
+          "arrow_ns": 19000,
+          "decode_ns": 214000,
+          "index_ns": 857500,
+          "reader": "mcap",
+          "report_drop_ns": 90900,
+          "total_ns": 1197600
+        },
+        {
+          "align_ns": 2285200,
+          "arrow_ns": 38600,
+          "decode_ns": 14746900,
+          "index_ns": 602000,
+          "reader": "scan",
+          "report_drop_ns": 2412200,
+          "total_ns": 20084900
+        },
+        {
+          "align_ns": 45700,
+          "arrow_ns": 31100,
+          "decode_ns": 194900,
+          "index_ns": 880600,
+          "reader": "mcap",
+          "report_drop_ns": 45600,
+          "total_ns": 1197900
+        },
+        {
+          "align_ns": 2197200,
+          "arrow_ns": 47800,
+          "decode_ns": 11984700,
+          "index_ns": 187500,
+          "reader": "scan",
+          "report_drop_ns": 2351900,
+          "total_ns": 16769100
+        },
+        {
+          "align_ns": 60900,
+          "arrow_ns": 34100,
+          "decode_ns": 1372200,
+          "index_ns": 3655900,
+          "reader": "sensorlake",
+          "report_drop_ns": 104900,
+          "total_ns": 5228000
+        },
+        {
+          "align_ns": 1863600,
+          "arrow_ns": 32900,
+          "decode_ns": 11409400,
+          "index_ns": 207200,
+          "reader": "scan",
+          "report_drop_ns": 1875600,
+          "total_ns": 15388700
+        },
+        {
+          "align_ns": 26000,
+          "arrow_ns": 27200,
+          "decode_ns": 347100,
+          "index_ns": 761300,
+          "reader": "sensorlake",
+          "report_drop_ns": 84000,
+          "total_ns": 1245600
+        },
+        {
+          "align_ns": 13900,
+          "arrow_ns": 17300,
+          "decode_ns": 197400,
+          "index_ns": 819900,
+          "reader": "mcap",
+          "report_drop_ns": 69200,
+          "total_ns": 1117700
+        },
+        {
+          "align_ns": 13000,
+          "arrow_ns": 17000,
+          "decode_ns": 286600,
+          "index_ns": 593200,
+          "reader": "sensorlake",
+          "report_drop_ns": 91800,
+          "total_ns": 1001600
+        },
+        {
+          "align_ns": 11200,
+          "arrow_ns": 13500,
+          "decode_ns": 189900,
+          "index_ns": 758700,
+          "reader": "mcap",
+          "report_drop_ns": 56100,
+          "total_ns": 1029400
+        },
+        {
+          "align_ns": 1588100,
+          "arrow_ns": 27100,
+          "decode_ns": 10388400,
+          "index_ns": 173100,
+          "reader": "scan",
+          "report_drop_ns": 1866200,
+          "total_ns": 14042900
+        },
+        {
+          "align_ns": 32500,
+          "arrow_ns": 33200,
+          "decode_ns": 185800,
+          "index_ns": 790900,
+          "reader": "mcap",
+          "report_drop_ns": 42900,
+          "total_ns": 1085300
+        },
+        {
+          "align_ns": 1790600,
+          "arrow_ns": 43500,
+          "decode_ns": 10812300,
+          "index_ns": 170900,
+          "reader": "scan",
+          "report_drop_ns": 2417900,
+          "total_ns": 15235200
+        },
+        {
+          "align_ns": 16900,
+          "arrow_ns": 28200,
+          "decode_ns": 358700,
+          "index_ns": 788800,
+          "reader": "sensorlake",
+          "report_drop_ns": 112200,
+          "total_ns": 1304800
+        },
+        {
+          "align_ns": 1638400,
+          "arrow_ns": 71900,
+          "decode_ns": 12354900,
+          "index_ns": 174000,
+          "reader": "scan",
+          "report_drop_ns": 1863300,
+          "total_ns": 16102500
+        },
+        {
+          "align_ns": 16300,
+          "arrow_ns": 17700,
+          "decode_ns": 256500,
+          "index_ns": 543500,
+          "reader": "sensorlake",
+          "report_drop_ns": 56200,
+          "total_ns": 890200
+        },
+        {
+          "align_ns": 13800,
+          "arrow_ns": 16200,
+          "decode_ns": 212000,
+          "index_ns": 755800,
+          "reader": "mcap",
+          "report_drop_ns": 81700,
+          "total_ns": 1079500
+        },
+        {
+          "align_ns": 11800,
+          "arrow_ns": 14700,
+          "decode_ns": 325500,
+          "index_ns": 714600,
+          "reader": "sensorlake",
+          "report_drop_ns": 119900,
+          "total_ns": 1186500
+        },
+        {
+          "align_ns": 12200,
+          "arrow_ns": 15700,
+          "decode_ns": 225500,
+          "index_ns": 795600,
+          "reader": "mcap",
+          "report_drop_ns": 47600,
+          "total_ns": 1096600
+        },
+        {
+          "align_ns": 1793300,
+          "arrow_ns": 34500,
+          "decode_ns": 12538300,
+          "index_ns": 480200,
+          "reader": "scan",
+          "report_drop_ns": 1712700,
+          "total_ns": 16559000
+        },
+        {
+          "align_ns": 61900,
+          "arrow_ns": 38200,
+          "decode_ns": 239200,
+          "index_ns": 1823200,
+          "reader": "mcap",
+          "report_drop_ns": 52400,
+          "total_ns": 2214900
+        },
+        {
+          "align_ns": 3148600,
+          "arrow_ns": 48200,
+          "decode_ns": 12842100,
+          "index_ns": 196400,
+          "reader": "scan",
+          "report_drop_ns": 2969700,
+          "total_ns": 19205000
+        },
+        {
+          "align_ns": 16800,
+          "arrow_ns": 28100,
+          "decode_ns": 352900,
+          "index_ns": 822800,
+          "reader": "sensorlake",
+          "report_drop_ns": 110700,
+          "total_ns": 1331300
+        },
+        {
+          "align_ns": 3341600,
+          "arrow_ns": 36900,
+          "decode_ns": 12315400,
+          "index_ns": 166700,
+          "reader": "scan",
+          "report_drop_ns": 2649900,
+          "total_ns": 18510500
+        },
+        {
+          "align_ns": 31400,
+          "arrow_ns": 25600,
+          "decode_ns": 338500,
+          "index_ns": 739600,
+          "reader": "sensorlake",
+          "report_drop_ns": 92100,
+          "total_ns": 1227200
+        },
+        {
+          "align_ns": 13900,
+          "arrow_ns": 19000,
+          "decode_ns": 197900,
+          "index_ns": 743300,
+          "reader": "mcap",
+          "report_drop_ns": 70000,
+          "total_ns": 1044100
+        },
+        {
+          "align_ns": 13500,
+          "arrow_ns": 18500,
+          "decode_ns": 316000,
+          "index_ns": 649600,
+          "reader": "sensorlake",
+          "report_drop_ns": 102600,
+          "total_ns": 1100200
+        },
+        {
+          "align_ns": 12800,
+          "arrow_ns": 19200,
+          "decode_ns": 197700,
+          "index_ns": 1005200,
+          "reader": "mcap",
+          "report_drop_ns": 47300,
+          "total_ns": 1282200
+        },
+        {
+          "align_ns": 2450100,
+          "arrow_ns": 50700,
+          "decode_ns": 11884400,
+          "index_ns": 185600,
+          "reader": "scan",
+          "report_drop_ns": 2573300,
+          "total_ns": 17144100
+        },
+        {
+          "align_ns": 38300,
+          "arrow_ns": 40400,
+          "decode_ns": 194500,
+          "index_ns": 855800,
+          "reader": "mcap",
+          "report_drop_ns": 51800,
+          "total_ns": 1180800
+        },
+        {
+          "align_ns": 1983100,
+          "arrow_ns": 41000,
+          "decode_ns": 10645600,
+          "index_ns": 190400,
+          "reader": "scan",
+          "report_drop_ns": 2232400,
+          "total_ns": 15092500
+        },
+        {
+          "align_ns": 24400,
+          "arrow_ns": 34000,
+          "decode_ns": 308600,
+          "index_ns": 758500,
+          "reader": "sensorlake",
+          "report_drop_ns": 96600,
+          "total_ns": 1222100
+        },
+        {
+          "align_ns": 2459700,
+          "arrow_ns": 46300,
+          "decode_ns": 12531700,
+          "index_ns": 160900,
+          "reader": "scan",
+          "report_drop_ns": 4188800,
+          "total_ns": 19387400
+        },
+        {
+          "align_ns": 29300,
+          "arrow_ns": 34800,
+          "decode_ns": 269300,
+          "index_ns": 592100,
+          "reader": "sensorlake",
+          "report_drop_ns": 82700,
+          "total_ns": 1008200
+        },
+        {
+          "align_ns": 13900,
+          "arrow_ns": 18900,
+          "decode_ns": 139900,
+          "index_ns": 692300,
+          "reader": "mcap",
+          "report_drop_ns": 50400,
+          "total_ns": 915400
+        },
+        {
+          "align_ns": 9700,
+          "arrow_ns": 13500,
+          "decode_ns": 197200,
+          "index_ns": 791200,
+          "reader": "sensorlake",
+          "report_drop_ns": 70500,
+          "total_ns": 1082100
+        },
+        {
+          "align_ns": 10700,
+          "arrow_ns": 15300,
+          "decode_ns": 183900,
+          "index_ns": 796700,
+          "reader": "mcap",
+          "report_drop_ns": 43500,
+          "total_ns": 1050100
+        },
+        {
+          "align_ns": 1500700,
+          "arrow_ns": 28900,
+          "decode_ns": 10029700,
+          "index_ns": 170800,
+          "reader": "scan",
+          "report_drop_ns": 2340500,
+          "total_ns": 14070600
+        },
+        {
+          "align_ns": 40000,
+          "arrow_ns": 43500,
+          "decode_ns": 210400,
+          "index_ns": 885100,
+          "reader": "mcap",
+          "report_drop_ns": 70800,
+          "total_ns": 1249800
+        },
+        {
+          "align_ns": 1483900,
+          "arrow_ns": 27700,
+          "decode_ns": 9452000,
+          "index_ns": 223600,
+          "reader": "scan",
+          "report_drop_ns": 1716800,
+          "total_ns": 12904000
+        },
+        {
+          "align_ns": 28900,
+          "arrow_ns": 32500,
+          "decode_ns": 389300,
+          "index_ns": 871600,
+          "reader": "sensorlake",
+          "report_drop_ns": 135000,
+          "total_ns": 1457300
+        },
+        {
+          "align_ns": 1482500,
+          "arrow_ns": 37000,
+          "decode_ns": 10196000,
+          "index_ns": 186600,
+          "reader": "scan",
+          "report_drop_ns": 2550900,
+          "total_ns": 14453000
+        },
+        {
+          "align_ns": 28400,
+          "arrow_ns": 41200,
+          "decode_ns": 277300,
+          "index_ns": 650000,
+          "reader": "sensorlake",
+          "report_drop_ns": 58300,
+          "total_ns": 1055200
+        },
+        {
+          "align_ns": 18000,
+          "arrow_ns": 23500,
+          "decode_ns": 152500,
+          "index_ns": 870900,
+          "reader": "mcap",
+          "report_drop_ns": 59800,
+          "total_ns": 1124700
+        },
+        {
+          "align_ns": 13600,
+          "arrow_ns": 18400,
+          "decode_ns": 239300,
+          "index_ns": 547100,
+          "reader": "sensorlake",
+          "report_drop_ns": 40900,
+          "total_ns": 859300
+        },
+        {
+          "align_ns": 8800,
+          "arrow_ns": 10600,
+          "decode_ns": 87700,
+          "index_ns": 707000,
+          "reader": "mcap",
+          "report_drop_ns": 34100,
+          "total_ns": 848200
+        },
+        {
+          "align_ns": 1622600,
+          "arrow_ns": 36700,
+          "decode_ns": 10011200,
+          "index_ns": 132300,
+          "reader": "scan",
+          "report_drop_ns": 1458400,
+          "total_ns": 13261200
+        },
+        {
+          "align_ns": 25100,
+          "arrow_ns": 24900,
+          "decode_ns": 160100,
+          "index_ns": 864100,
+          "reader": "mcap",
+          "report_drop_ns": 50700,
+          "total_ns": 1124900
+        },
+        {
+          "align_ns": 1709200,
+          "arrow_ns": 40200,
+          "decode_ns": 8487000,
+          "index_ns": 176600,
+          "reader": "scan",
+          "report_drop_ns": 2203100,
+          "total_ns": 12616100
+        },
+        {
+          "align_ns": 22200,
+          "arrow_ns": 31900,
+          "decode_ns": 328100,
+          "index_ns": 731200,
+          "reader": "sensorlake",
+          "report_drop_ns": 107900,
+          "total_ns": 1221300
+        },
+        {
+          "align_ns": 1338100,
+          "arrow_ns": 23900,
+          "decode_ns": 9929400,
+          "index_ns": 188100,
+          "reader": "scan",
+          "report_drop_ns": 1718200,
+          "total_ns": 13197700
+        },
+        {
+          "align_ns": 17900,
+          "arrow_ns": 24300,
+          "decode_ns": 313400,
+          "index_ns": 727700,
+          "reader": "sensorlake",
+          "report_drop_ns": 90000,
+          "total_ns": 1173300
+        },
+        {
+          "align_ns": 10200,
+          "arrow_ns": 12300,
+          "decode_ns": 162200,
+          "index_ns": 721700,
+          "reader": "mcap",
+          "report_drop_ns": 35100,
+          "total_ns": 941500
+        },
+        {
+          "align_ns": 9400,
+          "arrow_ns": 12100,
+          "decode_ns": 231600,
+          "index_ns": 466800,
+          "reader": "sensorlake",
+          "report_drop_ns": 30300,
+          "total_ns": 750200
+        },
+        {
+          "align_ns": 10000,
+          "arrow_ns": 12500,
+          "decode_ns": 123100,
+          "index_ns": 768400,
+          "reader": "mcap",
+          "report_drop_ns": 83000,
+          "total_ns": 997000
+        },
+        {
+          "align_ns": 1309100,
+          "arrow_ns": 24300,
+          "decode_ns": 9917700,
+          "index_ns": 143300,
+          "reader": "scan",
+          "report_drop_ns": 1955000,
+          "total_ns": 13349400
+        },
+        {
+          "align_ns": 25100,
+          "arrow_ns": 28200,
+          "decode_ns": 173800,
+          "index_ns": 706100,
+          "reader": "mcap",
+          "report_drop_ns": 45300,
+          "total_ns": 978500
+        },
+        {
+          "align_ns": 1599000,
+          "arrow_ns": 25800,
+          "decode_ns": 8940500,
+          "index_ns": 158700,
+          "reader": "scan",
+          "report_drop_ns": 1575700,
+          "total_ns": 12299700
+        },
+        {
+          "align_ns": 22700,
+          "arrow_ns": 23900,
+          "decode_ns": 272400,
+          "index_ns": 591100,
+          "reader": "sensorlake",
+          "report_drop_ns": 107700,
+          "total_ns": 1017800
+        },
+        {
+          "align_ns": 1711400,
+          "arrow_ns": 29700,
+          "decode_ns": 9110500,
+          "index_ns": 155700,
+          "reader": "scan",
+          "report_drop_ns": 1799600,
+          "total_ns": 12806900
+        },
+        {
+          "align_ns": 22300,
+          "arrow_ns": 18600,
+          "decode_ns": 273000,
+          "index_ns": 636000,
+          "reader": "sensorlake",
+          "report_drop_ns": 43500,
+          "total_ns": 993400
+        },
+        {
+          "align_ns": 10100,
+          "arrow_ns": 13100,
+          "decode_ns": 124500,
+          "index_ns": 694300,
+          "reader": "mcap",
+          "report_drop_ns": 35900,
+          "total_ns": 877900
+        },
+        {
+          "align_ns": 9200,
+          "arrow_ns": 12000,
+          "decode_ns": 238500,
+          "index_ns": 415900,
+          "reader": "sensorlake",
+          "report_drop_ns": 30800,
+          "total_ns": 706400
+        },
+        {
+          "align_ns": 8800,
+          "arrow_ns": 13500,
+          "decode_ns": 120500,
+          "index_ns": 655900,
+          "reader": "mcap",
+          "report_drop_ns": 32200,
+          "total_ns": 830900
+        },
+        {
+          "align_ns": 1841800,
+          "arrow_ns": 28900,
+          "decode_ns": 9966600,
+          "index_ns": 139800,
+          "reader": "scan",
+          "report_drop_ns": 1756200,
+          "total_ns": 13733300
+        }
+      ],
+      "topics": [
+        {
+          "missing": 2,
+          "present": 8,
+          "reused": 3,
+          "topic": "/motion"
+        },
+        {
+          "missing": 0,
+          "present": 10,
+          "reused": 5,
+          "topic": "/sonar"
+        }
+      ]
+    },
+    {
+      "all_equal": true,
+      "io": [
+        {
+          "io": {
+            "bytes_decompressed": 131470,
+            "index_bytes_read": 132525,
+            "messages_decoded": 1081,
+            "payload_bytes_decoded": 85216,
+            "recording_bytes_read": 43095
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 131470,
+            "index_bytes_read": 0,
+            "messages_decoded": 1082,
+            "payload_bytes_decoded": 85228,
+            "recording_bytes_read": 42912
+          },
+          "reader": "mcap"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 0,
+            "messages_decoded": 10912,
+            "payload_bytes_decoded": 859510,
+            "recording_bytes_read": 364222
+          },
+          "reader": "scan"
+        }
+      ],
+      "query": {
+        "count": 1200,
+        "period_ns": 50000000,
+        "start_ns": 270000000000,
+        "topics": [
+          {
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "topic": "/sonar"
+          },
+          {
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "topic": "/motion"
+          }
+        ]
+      },
+      "runs": [
+        {
+          "align_ns": 479600,
+          "arrow_ns": 278300,
+          "decode_ns": 639900,
+          "index_ns": 674200,
+          "reader": "mcap",
+          "report_drop_ns": 64300,
+          "total_ns": 2136300
+        },
+        {
+          "align_ns": 2071000,
+          "arrow_ns": 327600,
+          "decode_ns": 8959200,
+          "index_ns": 208400,
+          "reader": "scan",
+          "report_drop_ns": 1851200,
+          "total_ns": 13417400
+        },
+        {
+          "align_ns": 612500,
+          "arrow_ns": 338300,
+          "decode_ns": 1402500,
+          "index_ns": 638200,
+          "reader": "sensorlake",
+          "report_drop_ns": 267900,
+          "total_ns": 3259400
+        },
+        {
+          "align_ns": 2121700,
+          "arrow_ns": 339300,
+          "decode_ns": 9242900,
+          "index_ns": 208400,
+          "reader": "scan",
+          "report_drop_ns": 1250200,
+          "total_ns": 13162500
+        },
+        {
+          "align_ns": 364500,
+          "arrow_ns": 356900,
+          "decode_ns": 1318700,
+          "index_ns": 417300,
+          "reader": "sensorlake",
+          "report_drop_ns": 364400,
+          "total_ns": 2821800
+        },
+        {
+          "align_ns": 532700,
+          "arrow_ns": 452500,
+          "decode_ns": 823200,
+          "index_ns": 733100,
+          "reader": "mcap",
+          "report_drop_ns": 240200,
+          "total_ns": 2781700
+        },
+        {
+          "align_ns": 561700,
+          "arrow_ns": 414200,
+          "decode_ns": 1278400,
+          "index_ns": 664800,
+          "reader": "sensorlake",
+          "report_drop_ns": 418300,
+          "total_ns": 3337400
+        },
+        {
+          "align_ns": 621600,
+          "arrow_ns": 371300,
+          "decode_ns": 857400,
+          "index_ns": 751600,
+          "reader": "mcap",
+          "report_drop_ns": 225200,
+          "total_ns": 2827100
+        },
+        {
+          "align_ns": 2174200,
+          "arrow_ns": 424700,
+          "decode_ns": 9114100,
+          "index_ns": 200900,
+          "reader": "scan",
+          "report_drop_ns": 2250500,
+          "total_ns": 14164400
+        },
+        {
+          "align_ns": 636700,
+          "arrow_ns": 465800,
+          "decode_ns": 870700,
+          "index_ns": 820900,
+          "reader": "mcap",
+          "report_drop_ns": 219500,
+          "total_ns": 3013600
+        },
+        {
+          "align_ns": 1897500,
+          "arrow_ns": 255800,
+          "decode_ns": 7773500,
+          "index_ns": 225300,
+          "reader": "scan",
+          "report_drop_ns": 1698000,
+          "total_ns": 11850100
+        },
+        {
+          "align_ns": 547300,
+          "arrow_ns": 330800,
+          "decode_ns": 1300700,
+          "index_ns": 608300,
+          "reader": "sensorlake",
+          "report_drop_ns": 238700,
+          "total_ns": 3025800
+        },
+        {
+          "align_ns": 1936200,
+          "arrow_ns": 286800,
+          "decode_ns": 8410200,
+          "index_ns": 219700,
+          "reader": "scan",
+          "report_drop_ns": 1686800,
+          "total_ns": 12539700
+        },
+        {
+          "align_ns": 596000,
+          "arrow_ns": 304300,
+          "decode_ns": 1272400,
+          "index_ns": 674200,
+          "reader": "sensorlake",
+          "report_drop_ns": 208200,
+          "total_ns": 3055100
+        },
+        {
+          "align_ns": 650300,
+          "arrow_ns": 337500,
+          "decode_ns": 873000,
+          "index_ns": 896500,
+          "reader": "mcap",
+          "report_drop_ns": 90100,
+          "total_ns": 2847400
+        },
+        {
+          "align_ns": 590900,
+          "arrow_ns": 151500,
+          "decode_ns": 1281700,
+          "index_ns": 443500,
+          "reader": "sensorlake",
+          "report_drop_ns": 223300,
+          "total_ns": 2690900
+        },
+        {
+          "align_ns": 815400,
+          "arrow_ns": 401200,
+          "decode_ns": 944800,
+          "index_ns": 817100,
+          "reader": "mcap",
+          "report_drop_ns": 92800,
+          "total_ns": 3071300
+        },
+        {
+          "align_ns": 1874800,
+          "arrow_ns": 334300,
+          "decode_ns": 9058200,
+          "index_ns": 201400,
+          "reader": "scan",
+          "report_drop_ns": 1688800,
+          "total_ns": 13157500
+        },
+        {
+          "align_ns": 567400,
+          "arrow_ns": 344700,
+          "decode_ns": 837800,
+          "index_ns": 833900,
+          "reader": "mcap",
+          "report_drop_ns": 85100,
+          "total_ns": 2668900
+        },
+        {
+          "align_ns": 1785000,
+          "arrow_ns": 279700,
+          "decode_ns": 7595600,
+          "index_ns": 966300,
+          "reader": "scan",
+          "report_drop_ns": 1648900,
+          "total_ns": 12275500
+        },
+        {
+          "align_ns": 565000,
+          "arrow_ns": 333100,
+          "decode_ns": 1265500,
+          "index_ns": 598400,
+          "reader": "sensorlake",
+          "report_drop_ns": 369500,
+          "total_ns": 3131500
+        },
+        {
+          "align_ns": 2123700,
+          "arrow_ns": 359100,
+          "decode_ns": 9877900,
+          "index_ns": 189100,
+          "reader": "scan",
+          "report_drop_ns": 1858500,
+          "total_ns": 14408300
+        },
+        {
+          "align_ns": 604400,
+          "arrow_ns": 441100,
+          "decode_ns": 1405000,
+          "index_ns": 593400,
+          "reader": "sensorlake",
+          "report_drop_ns": 253600,
+          "total_ns": 3297500
+        },
+        {
+          "align_ns": 518100,
+          "arrow_ns": 263900,
+          "decode_ns": 743800,
+          "index_ns": 763700,
+          "reader": "mcap",
+          "report_drop_ns": 293000,
+          "total_ns": 2582500
+        },
+        {
+          "align_ns": 624400,
+          "arrow_ns": 378600,
+          "decode_ns": 1423900,
+          "index_ns": 662700,
+          "reader": "sensorlake",
+          "report_drop_ns": 254700,
+          "total_ns": 3344300
+        },
+        {
+          "align_ns": 522000,
+          "arrow_ns": 383300,
+          "decode_ns": 767800,
+          "index_ns": 775500,
+          "reader": "mcap",
+          "report_drop_ns": 268700,
+          "total_ns": 2717300
+        },
+        {
+          "align_ns": 2388100,
+          "arrow_ns": 431000,
+          "decode_ns": 10397500,
+          "index_ns": 207500,
+          "reader": "scan",
+          "report_drop_ns": 2018900,
+          "total_ns": 15443000
+        },
+        {
+          "align_ns": 658800,
+          "arrow_ns": 505700,
+          "decode_ns": 951800,
+          "index_ns": 822300,
+          "reader": "mcap",
+          "report_drop_ns": 281700,
+          "total_ns": 3220300
+        },
+        {
+          "align_ns": 2090800,
+          "arrow_ns": 371000,
+          "decode_ns": 10475800,
+          "index_ns": 231500,
+          "reader": "scan",
+          "report_drop_ns": 1737600,
+          "total_ns": 14906700
+        },
+        {
+          "align_ns": 442000,
+          "arrow_ns": 345600,
+          "decode_ns": 989400,
+          "index_ns": 439400,
+          "reader": "sensorlake",
+          "report_drop_ns": 205800,
+          "total_ns": 2422200
+        },
+        {
+          "align_ns": 2232400,
+          "arrow_ns": 235400,
+          "decode_ns": 8295000,
+          "index_ns": 134500,
+          "reader": "scan",
+          "report_drop_ns": 3477300,
+          "total_ns": 14374600
+        },
+        {
+          "align_ns": 563200,
+          "arrow_ns": 409200,
+          "decode_ns": 1430600,
+          "index_ns": 623400,
+          "reader": "sensorlake",
+          "report_drop_ns": 262800,
+          "total_ns": 3289200
+        },
+        {
+          "align_ns": 620600,
+          "arrow_ns": 455500,
+          "decode_ns": 897700,
+          "index_ns": 931700,
+          "reader": "mcap",
+          "report_drop_ns": 101600,
+          "total_ns": 3007100
+        },
+        {
+          "align_ns": 538400,
+          "arrow_ns": 357900,
+          "decode_ns": 1438900,
+          "index_ns": 573400,
+          "reader": "sensorlake",
+          "report_drop_ns": 187500,
+          "total_ns": 3096100
+        },
+        {
+          "align_ns": 561500,
+          "arrow_ns": 595700,
+          "decode_ns": 735900,
+          "index_ns": 827900,
+          "reader": "mcap",
+          "report_drop_ns": 120500,
+          "total_ns": 2841500
+        },
+        {
+          "align_ns": 2571100,
+          "arrow_ns": 554900,
+          "decode_ns": 10116100,
+          "index_ns": 172700,
+          "reader": "scan",
+          "report_drop_ns": 2104200,
+          "total_ns": 15519000
+        },
+        {
+          "align_ns": 576900,
+          "arrow_ns": 389200,
+          "decode_ns": 846900,
+          "index_ns": 921400,
+          "reader": "mcap",
+          "report_drop_ns": 97500,
+          "total_ns": 2831900
+        },
+        {
+          "align_ns": 2118200,
+          "arrow_ns": 339100,
+          "decode_ns": 8707700,
+          "index_ns": 184000,
+          "reader": "scan",
+          "report_drop_ns": 1819100,
+          "total_ns": 13168100
+        },
+        {
+          "align_ns": 511700,
+          "arrow_ns": 265000,
+          "decode_ns": 1129000,
+          "index_ns": 569000,
+          "reader": "sensorlake",
+          "report_drop_ns": 181600,
+          "total_ns": 2656300
+        },
+        {
+          "align_ns": 1914500,
+          "arrow_ns": 425300,
+          "decode_ns": 8393800,
+          "index_ns": 165300,
+          "reader": "scan",
+          "report_drop_ns": 1987800,
+          "total_ns": 12886700
+        },
+        {
+          "align_ns": 556800,
+          "arrow_ns": 222400,
+          "decode_ns": 960700,
+          "index_ns": 662000,
+          "reader": "sensorlake",
+          "report_drop_ns": 151700,
+          "total_ns": 2553600
+        },
+        {
+          "align_ns": 516900,
+          "arrow_ns": 367000,
+          "decode_ns": 845900,
+          "index_ns": 580300,
+          "reader": "mcap",
+          "report_drop_ns": 88100,
+          "total_ns": 2398200
+        },
+        {
+          "align_ns": 529300,
+          "arrow_ns": 220300,
+          "decode_ns": 1170400,
+          "index_ns": 450300,
+          "reader": "sensorlake",
+          "report_drop_ns": 370200,
+          "total_ns": 2740500
+        },
+        {
+          "align_ns": 549400,
+          "arrow_ns": 325400,
+          "decode_ns": 820400,
+          "index_ns": 759500,
+          "reader": "mcap",
+          "report_drop_ns": 83300,
+          "total_ns": 2538000
+        },
+        {
+          "align_ns": 1299300,
+          "arrow_ns": 278000,
+          "decode_ns": 8878200,
+          "index_ns": 202200,
+          "reader": "scan",
+          "report_drop_ns": 1456700,
+          "total_ns": 12114400
+        },
+        {
+          "align_ns": 644700,
+          "arrow_ns": 377700,
+          "decode_ns": 820700,
+          "index_ns": 761300,
+          "reader": "mcap",
+          "report_drop_ns": 92700,
+          "total_ns": 2697100
+        },
+        {
+          "align_ns": 1394700,
+          "arrow_ns": 208800,
+          "decode_ns": 8807100,
+          "index_ns": 195800,
+          "reader": "scan",
+          "report_drop_ns": 1440900,
+          "total_ns": 12047300
+        },
+        {
+          "align_ns": 621000,
+          "arrow_ns": 279000,
+          "decode_ns": 1316400,
+          "index_ns": 628600,
+          "reader": "sensorlake",
+          "report_drop_ns": 217700,
+          "total_ns": 3062700
+        },
+        {
+          "align_ns": 1880300,
+          "arrow_ns": 432600,
+          "decode_ns": 9894900,
+          "index_ns": 169400,
+          "reader": "scan",
+          "report_drop_ns": 1622700,
+          "total_ns": 13999900
+        },
+        {
+          "align_ns": 636200,
+          "arrow_ns": 458000,
+          "decode_ns": 1345400,
+          "index_ns": 590200,
+          "reader": "sensorlake",
+          "report_drop_ns": 209600,
+          "total_ns": 3239400
+        },
+        {
+          "align_ns": 656100,
+          "arrow_ns": 442600,
+          "decode_ns": 938000,
+          "index_ns": 598800,
+          "reader": "mcap",
+          "report_drop_ns": 103000,
+          "total_ns": 2738500
+        },
+        {
+          "align_ns": 632500,
+          "arrow_ns": 326500,
+          "decode_ns": 1411000,
+          "index_ns": 602100,
+          "reader": "sensorlake",
+          "report_drop_ns": 232300,
+          "total_ns": 3204400
+        },
+        {
+          "align_ns": 618500,
+          "arrow_ns": 389900,
+          "decode_ns": 922000,
+          "index_ns": 1019300,
+          "reader": "mcap",
+          "report_drop_ns": 96900,
+          "total_ns": 3046600
+        },
+        {
+          "align_ns": 1712600,
+          "arrow_ns": 391100,
+          "decode_ns": 8859300,
+          "index_ns": 196500,
+          "reader": "scan",
+          "report_drop_ns": 1618500,
+          "total_ns": 12778000
+        },
+        {
+          "align_ns": 496700,
+          "arrow_ns": 222800,
+          "decode_ns": 737700,
+          "index_ns": 811800,
+          "reader": "mcap",
+          "report_drop_ns": 80700,
+          "total_ns": 2349700
+        },
+        {
+          "align_ns": 1647800,
+          "arrow_ns": 258900,
+          "decode_ns": 8744000,
+          "index_ns": 175000,
+          "reader": "scan",
+          "report_drop_ns": 1232500,
+          "total_ns": 12058200
+        },
+        {
+          "align_ns": 342900,
+          "arrow_ns": 134100,
+          "decode_ns": 774100,
+          "index_ns": 451200,
+          "reader": "sensorlake",
+          "report_drop_ns": 177600,
+          "total_ns": 1879900
+        },
+        {
+          "align_ns": 1226900,
+          "arrow_ns": 229500,
+          "decode_ns": 8244200,
+          "index_ns": 160300,
+          "reader": "scan",
+          "report_drop_ns": 690600,
+          "total_ns": 10551500
+        },
+        {
+          "align_ns": 446500,
+          "arrow_ns": 93900,
+          "decode_ns": 819200,
+          "index_ns": 338100,
+          "reader": "sensorlake",
+          "report_drop_ns": 154200,
+          "total_ns": 1851900
+        },
+        {
+          "align_ns": 420200,
+          "arrow_ns": 95000,
+          "decode_ns": 559500,
+          "index_ns": 529600,
+          "reader": "mcap",
+          "report_drop_ns": 58700,
+          "total_ns": 1663000
+        },
+        {
+          "align_ns": 380800,
+          "arrow_ns": 298100,
+          "decode_ns": 834400,
+          "index_ns": 462700,
+          "reader": "sensorlake",
+          "report_drop_ns": 192600,
+          "total_ns": 2168600
+        },
+        {
+          "align_ns": 370600,
+          "arrow_ns": 144600,
+          "decode_ns": 516200,
+          "index_ns": 560300,
+          "reader": "mcap",
+          "report_drop_ns": 56700,
+          "total_ns": 1648400
+        },
+        {
+          "align_ns": 1246300,
+          "arrow_ns": 156200,
+          "decode_ns": 7162400,
+          "index_ns": 190900,
+          "reader": "scan",
+          "report_drop_ns": 693300,
+          "total_ns": 9449100
+        },
+        {
+          "align_ns": 366700,
+          "arrow_ns": 94600,
+          "decode_ns": 506200,
+          "index_ns": 572500,
+          "reader": "mcap",
+          "report_drop_ns": 55700,
+          "total_ns": 1595700
+        },
+        {
+          "align_ns": 1298300,
+          "arrow_ns": 288100,
+          "decode_ns": 6193900,
+          "index_ns": 150600,
+          "reader": "scan",
+          "report_drop_ns": 1133600,
+          "total_ns": 9064500
+        },
+        {
+          "align_ns": 434600,
+          "arrow_ns": 302500,
+          "decode_ns": 958700,
+          "index_ns": 475500,
+          "reader": "sensorlake",
+          "report_drop_ns": 217200,
+          "total_ns": 2388500
+        },
+        {
+          "align_ns": 1501600,
+          "arrow_ns": 349200,
+          "decode_ns": 6250800,
+          "index_ns": 170400,
+          "reader": "scan",
+          "report_drop_ns": 1201300,
+          "total_ns": 9473300
+        },
+        {
+          "align_ns": 371500,
+          "arrow_ns": 134200,
+          "decode_ns": 955500,
+          "index_ns": 418300,
+          "reader": "sensorlake",
+          "report_drop_ns": 174000,
+          "total_ns": 2053500
+        },
+        {
+          "align_ns": 480100,
+          "arrow_ns": 267400,
+          "decode_ns": 893000,
+          "index_ns": 543900,
+          "reader": "mcap",
+          "report_drop_ns": 82100,
+          "total_ns": 2266500
+        },
+        {
+          "align_ns": 427300,
+          "arrow_ns": 322900,
+          "decode_ns": 1104500,
+          "index_ns": 508600,
+          "reader": "sensorlake",
+          "report_drop_ns": 246800,
+          "total_ns": 2610100
+        },
+        {
+          "align_ns": 454900,
+          "arrow_ns": 289600,
+          "decode_ns": 630200,
+          "index_ns": 566000,
+          "reader": "mcap",
+          "report_drop_ns": 63200,
+          "total_ns": 2003900
+        },
+        {
+          "align_ns": 2159000,
+          "arrow_ns": 373400,
+          "decode_ns": 6054100,
+          "index_ns": 144600,
+          "reader": "scan",
+          "report_drop_ns": 1257000,
+          "total_ns": 9988100
+        },
+        {
+          "align_ns": 517200,
+          "arrow_ns": 156700,
+          "decode_ns": 766900,
+          "index_ns": 929400,
+          "reader": "mcap",
+          "report_drop_ns": 91600,
+          "total_ns": 2461800
+        },
+        {
+          "align_ns": 2185600,
+          "arrow_ns": 290600,
+          "decode_ns": 9586600,
+          "index_ns": 209100,
+          "reader": "scan",
+          "report_drop_ns": 1379300,
+          "total_ns": 13651200
+        },
+        {
+          "align_ns": 576300,
+          "arrow_ns": 157600,
+          "decode_ns": 1318100,
+          "index_ns": 548400,
+          "reader": "sensorlake",
+          "report_drop_ns": 249500,
+          "total_ns": 2849900
+        },
+        {
+          "align_ns": 2244900,
+          "arrow_ns": 253000,
+          "decode_ns": 9723900,
+          "index_ns": 278800,
+          "reader": "scan",
+          "report_drop_ns": 792700,
+          "total_ns": 13293300
+        },
+        {
+          "align_ns": 533300,
+          "arrow_ns": 139100,
+          "decode_ns": 1182300,
+          "index_ns": 578800,
+          "reader": "sensorlake",
+          "report_drop_ns": 215900,
+          "total_ns": 2649400
+        },
+        {
+          "align_ns": 596400,
+          "arrow_ns": 141600,
+          "decode_ns": 857400,
+          "index_ns": 714900,
+          "reader": "mcap",
+          "report_drop_ns": 92500,
+          "total_ns": 2402800
+        },
+        {
+          "align_ns": 502800,
+          "arrow_ns": 131600,
+          "decode_ns": 1031800,
+          "index_ns": 467900,
+          "reader": "sensorlake",
+          "report_drop_ns": 190100,
+          "total_ns": 2324200
+        },
+        {
+          "align_ns": 463700,
+          "arrow_ns": 127200,
+          "decode_ns": 666400,
+          "index_ns": 677400,
+          "reader": "mcap",
+          "report_drop_ns": 83100,
+          "total_ns": 2017800
+        },
+        {
+          "align_ns": 1811400,
+          "arrow_ns": 288500,
+          "decode_ns": 8130000,
+          "index_ns": 188200,
+          "reader": "scan",
+          "report_drop_ns": 1579800,
+          "total_ns": 11997900
+        },
+        {
+          "align_ns": 540200,
+          "arrow_ns": 253000,
+          "decode_ns": 912200,
+          "index_ns": 996700,
+          "reader": "mcap",
+          "report_drop_ns": 92500,
+          "total_ns": 2794600
+        },
+        {
+          "align_ns": 1768700,
+          "arrow_ns": 297800,
+          "decode_ns": 9382400,
+          "index_ns": 494200,
+          "reader": "scan",
+          "report_drop_ns": 1268700,
+          "total_ns": 13211800
+        },
+        {
+          "align_ns": 531700,
+          "arrow_ns": 147800,
+          "decode_ns": 1155900,
+          "index_ns": 501400,
+          "reader": "sensorlake",
+          "report_drop_ns": 217900,
+          "total_ns": 2554700
+        },
+        {
+          "align_ns": 1515500,
+          "arrow_ns": 304200,
+          "decode_ns": 9360800,
+          "index_ns": 180300,
+          "reader": "scan",
+          "report_drop_ns": 1231000,
+          "total_ns": 12591800
+        },
+        {
+          "align_ns": 610300,
+          "arrow_ns": 291800,
+          "decode_ns": 1367600,
+          "index_ns": 612500,
+          "reader": "sensorlake",
+          "report_drop_ns": 240400,
+          "total_ns": 3122600
+        },
+        {
+          "align_ns": 589000,
+          "arrow_ns": 340500,
+          "decode_ns": 1029600,
+          "index_ns": 860300,
+          "reader": "mcap",
+          "report_drop_ns": 110800,
+          "total_ns": 2930200
+        },
+        {
+          "align_ns": 638000,
+          "arrow_ns": 303300,
+          "decode_ns": 1357300,
+          "index_ns": 661000,
+          "reader": "sensorlake",
+          "report_drop_ns": 220300,
+          "total_ns": 3179900
+        },
+        {
+          "align_ns": 505900,
+          "arrow_ns": 167500,
+          "decode_ns": 740300,
+          "index_ns": 789000,
+          "reader": "mcap",
+          "report_drop_ns": 91100,
+          "total_ns": 2293800
+        },
+        {
+          "align_ns": 1751200,
+          "arrow_ns": 203600,
+          "decode_ns": 9048400,
+          "index_ns": 185800,
+          "reader": "scan",
+          "report_drop_ns": 2085200,
+          "total_ns": 13274200
+        }
+      ],
+      "topics": [
+        {
+          "missing": 300,
+          "present": 900,
+          "reused": 360,
+          "topic": "/motion"
+        },
+        {
+          "missing": 0,
+          "present": 1200,
+          "reused": 659,
+          "topic": "/sonar"
+        }
+      ]
+    },
+    {
+      "all_equal": true,
+      "io": [
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 132525,
+            "messages_decoded": 10801,
+            "payload_bytes_decoded": 850857,
+            "recording_bytes_read": 360276
+          },
+          "reader": "sensorlake"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 0,
+            "messages_decoded": 10802,
+            "payload_bytes_decoded": 850873,
+            "recording_bytes_read": 358344
+          },
+          "reader": "mcap"
+        },
+        {
+          "io": {
+            "bytes_decompressed": 1197863,
+            "index_bytes_read": 0,
+            "messages_decoded": 10912,
+            "payload_bytes_decoded": 859510,
+            "recording_bytes_read": 364222
+          },
+          "reader": "scan"
+        }
+      ],
+      "query": {
+        "count": 12000,
+        "period_ns": 50000000,
+        "start_ns": 0,
+        "topics": [
+          {
+            "method": "nearest",
+            "tolerance_ns": 60000000,
+            "topic": "/sonar"
+          },
+          {
+            "method": "nearest",
+            "tolerance_ns": 40000000,
+            "topic": "/motion"
+          }
+        ]
+      },
+      "runs": [
+        {
+          "align_ns": 6651800,
+          "arrow_ns": 3683700,
+          "decode_ns": 6599900,
+          "index_ns": 888900,
+          "reader": "mcap",
+          "report_drop_ns": 690000,
+          "total_ns": 18514300
+        },
+        {
+          "align_ns": 6176500,
+          "arrow_ns": 4144300,
+          "decode_ns": 7687800,
+          "index_ns": 217200,
+          "reader": "scan",
+          "report_drop_ns": 1227700,
+          "total_ns": 19453500
+        },
+        {
+          "align_ns": 5908100,
+          "arrow_ns": 4615700,
+          "decode_ns": 11851200,
+          "index_ns": 803600,
+          "reader": "sensorlake",
+          "report_drop_ns": 3191300,
+          "total_ns": 26369900
+        },
+        {
+          "align_ns": 6329400,
+          "arrow_ns": 4471500,
+          "decode_ns": 9535500,
+          "index_ns": 191500,
+          "reader": "scan",
+          "report_drop_ns": 1990500,
+          "total_ns": 22518400
+        },
+        {
+          "align_ns": 5946500,
+          "arrow_ns": 4122800,
+          "decode_ns": 13478700,
+          "index_ns": 1125700,
+          "reader": "sensorlake",
+          "report_drop_ns": 3156700,
+          "total_ns": 27830400
+        },
+        {
+          "align_ns": 6234200,
+          "arrow_ns": 4271200,
+          "decode_ns": 6863600,
+          "index_ns": 962000,
+          "reader": "mcap",
+          "report_drop_ns": 1482100,
+          "total_ns": 19813100
+        },
+        {
+          "align_ns": 6117600,
+          "arrow_ns": 4235600,
+          "decode_ns": 13920800,
+          "index_ns": 835800,
+          "reader": "sensorlake",
+          "report_drop_ns": 4262700,
+          "total_ns": 29372500
+        },
+        {
+          "align_ns": 6652900,
+          "arrow_ns": 4729700,
+          "decode_ns": 8103300,
+          "index_ns": 1490100,
+          "reader": "mcap",
+          "report_drop_ns": 1588400,
+          "total_ns": 22564400
+        },
+        {
+          "align_ns": 6361800,
+          "arrow_ns": 3488000,
+          "decode_ns": 8920900,
+          "index_ns": 252600,
+          "reader": "scan",
+          "report_drop_ns": 1438900,
+          "total_ns": 20462200
+        },
+        {
+          "align_ns": 5846500,
+          "arrow_ns": 3916400,
+          "decode_ns": 6304500,
+          "index_ns": 883700,
+          "reader": "mcap",
+          "report_drop_ns": 1397300,
+          "total_ns": 18348400
+        },
+        {
+          "align_ns": 5849900,
+          "arrow_ns": 3889400,
+          "decode_ns": 8111700,
+          "index_ns": 339400,
+          "reader": "scan",
+          "report_drop_ns": 1350500,
+          "total_ns": 19540900
+        },
+        {
+          "align_ns": 5034400,
+          "arrow_ns": 3664200,
+          "decode_ns": 11961800,
+          "index_ns": 755100,
+          "reader": "sensorlake",
+          "report_drop_ns": 3438400,
+          "total_ns": 24853900
+        },
+        {
+          "align_ns": 6570600,
+          "arrow_ns": 3566300,
+          "decode_ns": 8404400,
+          "index_ns": 278400,
+          "reader": "scan",
+          "report_drop_ns": 1149900,
+          "total_ns": 19969600
+        },
+        {
+          "align_ns": 3982900,
+          "arrow_ns": 3230300,
+          "decode_ns": 8492000,
+          "index_ns": 939700,
+          "reader": "sensorlake",
+          "report_drop_ns": 3109000,
+          "total_ns": 19753900
+        },
+        {
+          "align_ns": 5497000,
+          "arrow_ns": 3981400,
+          "decode_ns": 7115500,
+          "index_ns": 943900,
+          "reader": "mcap",
+          "report_drop_ns": 1238800,
+          "total_ns": 18776600
+        },
+        {
+          "align_ns": 5560600,
+          "arrow_ns": 4285100,
+          "decode_ns": 12009300,
+          "index_ns": 534300,
+          "reader": "sensorlake",
+          "report_drop_ns": 2226100,
+          "total_ns": 24615400
+        },
+        {
+          "align_ns": 6663800,
+          "arrow_ns": 3851200,
+          "decode_ns": 7006700,
+          "index_ns": 1370700,
+          "reader": "mcap",
+          "report_drop_ns": 1307600,
+          "total_ns": 20200000
+        },
+        {
+          "align_ns": 7899300,
+          "arrow_ns": 4165600,
+          "decode_ns": 10443300,
+          "index_ns": 409000,
+          "reader": "scan",
+          "report_drop_ns": 1783400,
+          "total_ns": 24700600
+        },
+        {
+          "align_ns": 6735300,
+          "arrow_ns": 5011300,
+          "decode_ns": 7360000,
+          "index_ns": 1022200,
+          "reader": "mcap",
+          "report_drop_ns": 1970900,
+          "total_ns": 22099700
+        },
+        {
+          "align_ns": 6356300,
+          "arrow_ns": 5394000,
+          "decode_ns": 10368500,
+          "index_ns": 524200,
+          "reader": "scan",
+          "report_drop_ns": 1836500,
+          "total_ns": 24479500
+        },
+        {
+          "align_ns": 4119900,
+          "arrow_ns": 4418200,
+          "decode_ns": 14370500,
+          "index_ns": 655100,
+          "reader": "sensorlake",
+          "report_drop_ns": 3408500,
+          "total_ns": 26972200
+        },
+        {
+          "align_ns": 6561500,
+          "arrow_ns": 5472000,
+          "decode_ns": 8971700,
+          "index_ns": 429400,
+          "reader": "scan",
+          "report_drop_ns": 1746300,
+          "total_ns": 23180900
+        },
+        {
+          "align_ns": 4794300,
+          "arrow_ns": 4478500,
+          "decode_ns": 11172300,
+          "index_ns": 502500,
+          "reader": "sensorlake",
+          "report_drop_ns": 2769200,
+          "total_ns": 23716800
+        },
+        {
+          "align_ns": 6033100,
+          "arrow_ns": 5752800,
+          "decode_ns": 6781100,
+          "index_ns": 843600,
+          "reader": "mcap",
+          "report_drop_ns": 3287100,
+          "total_ns": 22697700
+        },
+        {
+          "align_ns": 5441600,
+          "arrow_ns": 4465600,
+          "decode_ns": 13160600,
+          "index_ns": 699300,
+          "reader": "sensorlake",
+          "report_drop_ns": 3216700,
+          "total_ns": 26983800
+        },
+        {
+          "align_ns": 6276600,
+          "arrow_ns": 5026200,
+          "decode_ns": 7229800,
+          "index_ns": 1211800,
+          "reader": "mcap",
+          "report_drop_ns": 1676800,
+          "total_ns": 21421200
+        },
+        {
+          "align_ns": 5974900,
+          "arrow_ns": 4940500,
+          "decode_ns": 8778600,
+          "index_ns": 434900,
+          "reader": "scan",
+          "report_drop_ns": 1513800,
+          "total_ns": 21642700
+        },
+        {
+          "align_ns": 7010800,
+          "arrow_ns": 3927900,
+          "decode_ns": 7101800,
+          "index_ns": 1253900,
+          "reader": "mcap",
+          "report_drop_ns": 1873700,
+          "total_ns": 21168100
+        },
+        {
+          "align_ns": 6173100,
+          "arrow_ns": 5060400,
+          "decode_ns": 7693900,
+          "index_ns": 526800,
+          "reader": "scan",
+          "report_drop_ns": 1414000,
+          "total_ns": 20868200
+        },
+        {
+          "align_ns": 5510500,
+          "arrow_ns": 4948700,
+          "decode_ns": 13119600,
+          "index_ns": 815800,
+          "reader": "sensorlake",
+          "report_drop_ns": 3979600,
+          "total_ns": 28374200
+        },
+        {
+          "align_ns": 7299800,
+          "arrow_ns": 5587200,
+          "decode_ns": 9778800,
+          "index_ns": 343300,
+          "reader": "scan",
+          "report_drop_ns": 2585400,
+          "total_ns": 25594500
+        },
+        {
+          "align_ns": 5261200,
+          "arrow_ns": 4224800,
+          "decode_ns": 12678000,
+          "index_ns": 1277800,
+          "reader": "sensorlake",
+          "report_drop_ns": 3455200,
+          "total_ns": 26897000
+        },
+        {
+          "align_ns": 6343300,
+          "arrow_ns": 4220500,
+          "decode_ns": 6532100,
+          "index_ns": 903100,
+          "reader": "mcap",
+          "report_drop_ns": 1635200,
+          "total_ns": 19634200
+        },
+        {
+          "align_ns": 5038900,
+          "arrow_ns": 4259500,
+          "decode_ns": 14240100,
+          "index_ns": 864300,
+          "reader": "sensorlake",
+          "report_drop_ns": 3528700,
+          "total_ns": 27931500
+        },
+        {
+          "align_ns": 6198000,
+          "arrow_ns": 4024600,
+          "decode_ns": 6616800,
+          "index_ns": 906400,
+          "reader": "mcap",
+          "report_drop_ns": 1390200,
+          "total_ns": 19136000
+        },
+        {
+          "align_ns": 6726400,
+          "arrow_ns": 4261400,
+          "decode_ns": 9818100,
+          "index_ns": 587900,
+          "reader": "scan",
+          "report_drop_ns": 1249100,
+          "total_ns": 22642900
+        },
+        {
+          "align_ns": 6423400,
+          "arrow_ns": 3875000,
+          "decode_ns": 7396000,
+          "index_ns": 998000,
+          "reader": "mcap",
+          "report_drop_ns": 1567300,
+          "total_ns": 20259700
+        },
+        {
+          "align_ns": 6214600,
+          "arrow_ns": 3771700,
+          "decode_ns": 8608300,
+          "index_ns": 604300,
+          "reader": "scan",
+          "report_drop_ns": 1451200,
+          "total_ns": 20650100
+        },
+        {
+          "align_ns": 5581100,
+          "arrow_ns": 3922500,
+          "decode_ns": 12752900,
+          "index_ns": 702200,
+          "reader": "sensorlake",
+          "report_drop_ns": 3028900,
+          "total_ns": 25987600
+        },
+        {
+          "align_ns": 5888300,
+          "arrow_ns": 3451000,
+          "decode_ns": 8506800,
+          "index_ns": 546400,
+          "reader": "scan",
+          "report_drop_ns": 1281100,
+          "total_ns": 19673600
+        },
+        {
+          "align_ns": 4655200,
+          "arrow_ns": 4471400,
+          "decode_ns": 11705600,
+          "index_ns": 782700,
+          "reader": "sensorlake",
+          "report_drop_ns": 3367700,
+          "total_ns": 24982600
+        },
+        {
+          "align_ns": 6493700,
+          "arrow_ns": 3654300,
+          "decode_ns": 6735900,
+          "index_ns": 1082600,
+          "reader": "mcap",
+          "report_drop_ns": 1295300,
+          "total_ns": 19261800
+        },
+        {
+          "align_ns": 5630900,
+          "arrow_ns": 4056700,
+          "decode_ns": 12182800,
+          "index_ns": 729200,
+          "reader": "sensorlake",
+          "report_drop_ns": 2967900,
+          "total_ns": 25567500
+        },
+        {
+          "align_ns": 6082200,
+          "arrow_ns": 4151000,
+          "decode_ns": 6995800,
+          "index_ns": 928000,
+          "reader": "mcap",
+          "report_drop_ns": 1153900,
+          "total_ns": 19310900
+        },
+        {
+          "align_ns": 6503300,
+          "arrow_ns": 4313800,
+          "decode_ns": 9245900,
+          "index_ns": 270400,
+          "reader": "scan",
+          "report_drop_ns": 1680900,
+          "total_ns": 22014300
+        },
+        {
+          "align_ns": 4817100,
+          "arrow_ns": 5072400,
+          "decode_ns": 5972700,
+          "index_ns": 1215900,
+          "reader": "mcap",
+          "report_drop_ns": 1968100,
+          "total_ns": 19046200
+        },
+        {
+          "align_ns": 6518700,
+          "arrow_ns": 4469900,
+          "decode_ns": 9193100,
+          "index_ns": 216400,
+          "reader": "scan",
+          "report_drop_ns": 1589000,
+          "total_ns": 21987100
+        },
+        {
+          "align_ns": 6130000,
+          "arrow_ns": 5145000,
+          "decode_ns": 10882200,
+          "index_ns": 848300,
+          "reader": "sensorlake",
+          "report_drop_ns": 3630900,
+          "total_ns": 26636400
+        },
+        {
+          "align_ns": 6879000,
+          "arrow_ns": 4395000,
+          "decode_ns": 10133300,
+          "index_ns": 221800,
+          "reader": "scan",
+          "report_drop_ns": 1159100,
+          "total_ns": 22788200
+        },
+        {
+          "align_ns": 4958600,
+          "arrow_ns": 4161700,
+          "decode_ns": 11216100,
+          "index_ns": 778800,
+          "reader": "sensorlake",
+          "report_drop_ns": 3342000,
+          "total_ns": 24457200
+        },
+        {
+          "align_ns": 5478300,
+          "arrow_ns": 3906500,
+          "decode_ns": 6460800,
+          "index_ns": 943700,
+          "reader": "mcap",
+          "report_drop_ns": 1161600,
+          "total_ns": 17950900
+        },
+        {
+          "align_ns": 5322900,
+          "arrow_ns": 4718800,
+          "decode_ns": 10673200,
+          "index_ns": 1167500,
+          "reader": "sensorlake",
+          "report_drop_ns": 3638000,
+          "total_ns": 25520400
+        },
+        {
+          "align_ns": 6547700,
+          "arrow_ns": 4196000,
+          "decode_ns": 6782900,
+          "index_ns": 1136000,
+          "reader": "mcap",
+          "report_drop_ns": 2276900,
+          "total_ns": 20939500
+        },
+        {
+          "align_ns": 7042000,
+          "arrow_ns": 5165100,
+          "decode_ns": 9848500,
+          "index_ns": 288900,
+          "reader": "scan",
+          "report_drop_ns": 1442700,
+          "total_ns": 23787200
+        },
+        {
+          "align_ns": 5583300,
+          "arrow_ns": 4544000,
+          "decode_ns": 6193500,
+          "index_ns": 883000,
+          "reader": "mcap",
+          "report_drop_ns": 1691500,
+          "total_ns": 18895300
+        },
+        {
+          "align_ns": 6399400,
+          "arrow_ns": 3730700,
+          "decode_ns": 8463300,
+          "index_ns": 620500,
+          "reader": "scan",
+          "report_drop_ns": 1221200,
+          "total_ns": 20435100
+        },
+        {
+          "align_ns": 4960800,
+          "arrow_ns": 4375100,
+          "decode_ns": 11345000,
+          "index_ns": 728000,
+          "reader": "sensorlake",
+          "report_drop_ns": 3311300,
+          "total_ns": 24720200
+        },
+        {
+          "align_ns": 5157500,
+          "arrow_ns": 4426100,
+          "decode_ns": 7657600,
+          "index_ns": 386900,
+          "reader": "scan",
+          "report_drop_ns": 1383900,
+          "total_ns": 19012000
+        },
+        {
+          "align_ns": 5046400,
+          "arrow_ns": 4556100,
+          "decode_ns": 11713500,
+          "index_ns": 684500,
+          "reader": "sensorlake",
+          "report_drop_ns": 3324200,
+          "total_ns": 25324700
+        },
+        {
+          "align_ns": 5758500,
+          "arrow_ns": 4376100,
+          "decode_ns": 6090500,
+          "index_ns": 941200,
+          "reader": "mcap",
+          "report_drop_ns": 1279900,
+          "total_ns": 18446200
+        },
+        {
+          "align_ns": 5251300,
+          "arrow_ns": 5957100,
+          "decode_ns": 15359200,
+          "index_ns": 758500,
+          "reader": "sensorlake",
+          "report_drop_ns": 3650400,
+          "total_ns": 30976500
+        },
+        {
+          "align_ns": 6877100,
+          "arrow_ns": 4330600,
+          "decode_ns": 7923400,
+          "index_ns": 1112600,
+          "reader": "mcap",
+          "report_drop_ns": 1260000,
+          "total_ns": 21503700
+        },
+        {
+          "align_ns": 7046800,
+          "arrow_ns": 3753300,
+          "decode_ns": 8988800,
+          "index_ns": 333500,
+          "reader": "scan",
+          "report_drop_ns": 1549200,
+          "total_ns": 21671600
+        },
+        {
+          "align_ns": 6671500,
+          "arrow_ns": 5052100,
+          "decode_ns": 5926100,
+          "index_ns": 731500,
+          "reader": "mcap",
+          "report_drop_ns": 1566500,
+          "total_ns": 19947700
+        },
+        {
+          "align_ns": 7189100,
+          "arrow_ns": 4291400,
+          "decode_ns": 9440700,
+          "index_ns": 227700,
+          "reader": "scan",
+          "report_drop_ns": 1096900,
+          "total_ns": 22245800
+        },
+        {
+          "align_ns": 5730500,
+          "arrow_ns": 5697900,
+          "decode_ns": 14061200,
+          "index_ns": 796500,
+          "reader": "sensorlake",
+          "report_drop_ns": 2500400,
+          "total_ns": 28786500
+        },
+        {
+          "align_ns": 6287500,
+          "arrow_ns": 4913300,
+          "decode_ns": 9463900,
+          "index_ns": 228000,
+          "reader": "scan",
+          "report_drop_ns": 1382300,
+          "total_ns": 22275000
+        },
+        {
+          "align_ns": 5862800,
+          "arrow_ns": 4323200,
+          "decode_ns": 14089500,
+          "index_ns": 602000,
+          "reader": "sensorlake",
+          "report_drop_ns": 3343700,
+          "total_ns": 28221200
+        },
+        {
+          "align_ns": 6453300,
+          "arrow_ns": 5195700,
+          "decode_ns": 7149900,
+          "index_ns": 1025500,
+          "reader": "mcap",
+          "report_drop_ns": 1721800,
+          "total_ns": 21546200
+        },
+        {
+          "align_ns": 5713800,
+          "arrow_ns": 3964700,
+          "decode_ns": 12025200,
+          "index_ns": 602700,
+          "reader": "sensorlake",
+          "report_drop_ns": 3612700,
+          "total_ns": 25919100
+        },
+        {
+          "align_ns": 6974500,
+          "arrow_ns": 4837900,
+          "decode_ns": 7728900,
+          "index_ns": 809500,
+          "reader": "mcap",
+          "report_drop_ns": 1359300,
+          "total_ns": 21710100
+        },
+        {
+          "align_ns": 7495500,
+          "arrow_ns": 4938700,
+          "decode_ns": 10829700,
+          "index_ns": 284500,
+          "reader": "scan",
+          "report_drop_ns": 1496000,
+          "total_ns": 25044400
+        },
+        {
+          "align_ns": 6767500,
+          "arrow_ns": 5485400,
+          "decode_ns": 7265900,
+          "index_ns": 960800,
+          "reader": "mcap",
+          "report_drop_ns": 1560000,
+          "total_ns": 22039600
+        },
+        {
+          "align_ns": 6187600,
+          "arrow_ns": 6049200,
+          "decode_ns": 8286400,
+          "index_ns": 242400,
+          "reader": "scan",
+          "report_drop_ns": 1258800,
+          "total_ns": 22024400
+        },
+        {
+          "align_ns": 5868300,
+          "arrow_ns": 5425200,
+          "decode_ns": 13659500,
+          "index_ns": 699300,
+          "reader": "sensorlake",
+          "report_drop_ns": 3853600,
+          "total_ns": 29505900
+        },
+        {
+          "align_ns": 7159000,
+          "arrow_ns": 4599900,
+          "decode_ns": 10151400,
+          "index_ns": 201500,
+          "reader": "scan",
+          "report_drop_ns": 1371300,
+          "total_ns": 23483100
+        },
+        {
+          "align_ns": 5484300,
+          "arrow_ns": 5532400,
+          "decode_ns": 13215500,
+          "index_ns": 528400,
+          "reader": "sensorlake",
+          "report_drop_ns": 2705800,
+          "total_ns": 27466400
+        },
+        {
+          "align_ns": 4494700,
+          "arrow_ns": 5715600,
+          "decode_ns": 5460900,
+          "index_ns": 582700,
+          "reader": "mcap",
+          "report_drop_ns": 1912400,
+          "total_ns": 18166300
+        },
+        {
+          "align_ns": 5540000,
+          "arrow_ns": 4120300,
+          "decode_ns": 13738900,
+          "index_ns": 566900,
+          "reader": "sensorlake",
+          "report_drop_ns": 2722700,
+          "total_ns": 26688800
+        },
+        {
+          "align_ns": 5425400,
+          "arrow_ns": 4250800,
+          "decode_ns": 5175100,
+          "index_ns": 769300,
+          "reader": "mcap",
+          "report_drop_ns": 1286300,
+          "total_ns": 16906900
+        },
+        {
+          "align_ns": 6049600,
+          "arrow_ns": 4290200,
+          "decode_ns": 8619900,
+          "index_ns": 231700,
+          "reader": "scan",
+          "report_drop_ns": 1531800,
+          "total_ns": 20723200
+        },
+        {
+          "align_ns": 7189200,
+          "arrow_ns": 6672700,
+          "decode_ns": 4842800,
+          "index_ns": 785900,
+          "reader": "mcap",
+          "report_drop_ns": 1618800,
+          "total_ns": 21109400
+        },
+        {
+          "align_ns": 12254500,
+          "arrow_ns": 7982400,
+          "decode_ns": 10577900,
+          "index_ns": 247100,
+          "reader": "scan",
+          "report_drop_ns": 1799200,
+          "total_ns": 32861100
+        },
+        {
+          "align_ns": 5586000,
+          "arrow_ns": 8459100,
+          "decode_ns": 15670600,
+          "index_ns": 508900,
+          "reader": "sensorlake",
+          "report_drop_ns": 2878900,
+          "total_ns": 33103500
+        },
+        {
+          "align_ns": 6354800,
+          "arrow_ns": 5407900,
+          "decode_ns": 9782900,
+          "index_ns": 227300,
+          "reader": "scan",
+          "report_drop_ns": 1889600,
+          "total_ns": 23662500
+        },
+        {
+          "align_ns": 5867800,
+          "arrow_ns": 5680800,
+          "decode_ns": 13531800,
+          "index_ns": 538100,
+          "reader": "sensorlake",
+          "report_drop_ns": 4339700,
+          "total_ns": 29958200
+        },
+        {
+          "align_ns": 9196200,
+          "arrow_ns": 5861000,
+          "decode_ns": 8331500,
+          "index_ns": 1274800,
+          "reader": "mcap",
+          "report_drop_ns": 2063900,
+          "total_ns": 26727400
+        },
+        {
+          "align_ns": 6864900,
+          "arrow_ns": 8524900,
+          "decode_ns": 15683000,
+          "index_ns": 1737800,
+          "reader": "sensorlake",
+          "report_drop_ns": 4368800,
+          "total_ns": 37179400
+        },
+        {
+          "align_ns": 6721400,
+          "arrow_ns": 5445000,
+          "decode_ns": 7574300,
+          "index_ns": 1167800,
+          "reader": "mcap",
+          "report_drop_ns": 1790400,
+          "total_ns": 22698900
+        },
+        {
+          "align_ns": 7573000,
+          "arrow_ns": 7387400,
+          "decode_ns": 11597200,
+          "index_ns": 351400,
+          "reader": "scan",
+          "report_drop_ns": 2453600,
+          "total_ns": 29362600
+        }
+      ],
+      "topics": [
+        {
+          "missing": 3000,
+          "present": 9000,
+          "reused": 3600,
+          "topic": "/motion"
+        },
+        {
+          "missing": 0,
+          "present": 12000,
+          "reused": 6599,
+          "topic": "/sonar"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 ## 21 December 2026
 
-Issue #17 compares SensorLake, MCAP 0.26 IndexedReader and the full scan on UCI SCITOS G5 observations converted to MCAP with a reconstructed clock. All 270 timed Arrow batches and topic reports matched. The official reader led at 0.5 s and 60 s. The full scan led at 600 s. The existing 47.9x best case uses generated data and a full-scan baseline only.
+Issue #19 replaces per-timestamp queues with ordered selections per chunk and topic. Duplicate tests independently check the last interpolation endpoint, nearest reuse, skipped occurrences across chunks, missing samples and CRC-only damage. The sidecar format and production CRC validation are unchanged.
 
-[Method and commands](docs/robot.md) and [raw evidence](docs/data/robot.json) cover conversion, sidecar creation, phase costs and limitations. Source data stays outside Git. The benchmark uses existing dependencies and verification checks. Review should distinguish shared alignment from independent reader validation and avoid generalizing from synchronous ultrasound and motion labels to video.
+[Results and reproduction](docs/dense.md) compare the f98ed05 queue baseline with d967c14 on the frozen SCITOS workload. Dense read/decode fell from 14.772 to 11.560 ms. SensorLake still trailed both readers at 600 s and lost 0.036 ms at 0.5 s. The control with matched CRC settings used a disposable copy. Allocation diagnostics are separate from timing. The [original report](docs/robot.md) retains its raw evidence and now derives phase medians from nanoseconds.
+
+Run the standard verification with the approved protected-change label for Cargo.lock and the additional CI lint step. The next performance question is the cost of individual payload copies and the remaining planning allocations. Keep the short-window loss visible.
