@@ -102,7 +102,7 @@ fn io_report(recording: &Recording, index_bytes: u64, fetched: &Fetched) -> IoRe
 }
 
 pub fn run(recording_path: &Path, query: &Query) -> Result<QueryOutput, StoreError> {
-    run_with(recording_path, query, |_| {})
+    observe(recording_path, query, |_| {}, |_| {})
 }
 
 pub fn run_with_chunk_trace(
@@ -110,19 +110,30 @@ pub fn run_with_chunk_trace(
     query: &Query,
 ) -> Result<(QueryOutput, Vec<usize>), StoreError> {
     let mut chunks = Vec::new();
-    let output = run_with(recording_path, query, |chunk| chunks.push(chunk))?;
+    let output = observe(recording_path, query, |chunk| chunks.push(chunk), |_| {})?;
     Ok((output, chunks))
 }
 
-fn run_with(
+#[derive(Clone, Copy)]
+pub enum Phase {
+    Index,
+    Decode,
+    Align,
+    Arrow,
+    Report,
+}
+
+pub fn observe(
     recording_path: &Path,
     query: &Query,
     on_chunk: impl FnMut(usize),
+    mut phase: impl FnMut(Phase),
 ) -> Result<QueryOutput, StoreError> {
     let (sidecar, index_bytes) = load_sidecar(recording_path)?;
     query.check_topics(&sidecar.infos())?;
     let mut recording = Recording::open(recording_path)?;
     check_fingerprint(&sidecar, &mut recording)?;
+    phase(Phase::Align);
     let rows = query.row_times()?;
     let planned = plan_topics(query, &sidecar, &rows);
     let needed: Vec<(usize, Vec<usize>)> = planned
@@ -134,7 +145,9 @@ fn run_with(
             )
         })
         .collect();
+    phase(Phase::Decode);
     let fetched = fetch(&mut recording, &sidecar, &needed, on_chunk)?;
+    phase(Phase::Align);
     let columns = planned
         .iter()
         .map(|topic| {
@@ -152,7 +165,9 @@ fn run_with(
             payloads: &fetched.payloads[topic.topic_at],
         })
         .collect();
+    phase(Phase::Arrow);
     let batch = build_batch(&rows, &named)?;
+    phase(Phase::Report);
     let topics: BTreeMap<_, _> = planned
         .iter()
         .map(|topic| (topic.request.topic.clone(), summarize(&topic.picks)))

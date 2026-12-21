@@ -6,6 +6,7 @@ mod fetch;
 mod files;
 pub mod index;
 pub mod naive;
+pub mod official;
 pub mod query;
 pub mod read_back;
 pub mod recording;
