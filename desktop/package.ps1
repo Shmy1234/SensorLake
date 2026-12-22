@@ -13,4 +13,5 @@ $files = @(
     "$PSScriptRoot\README.md"
 )
 New-Item -ItemType Directory -Force "$root\artifacts" | Out-Null
-Compress-Archive -LiteralPath $files -DestinationPath "$root\artifacts\SensorLake-portable.zip" -Force
+. "$PSScriptRoot\portable.ps1"
+Publish-Portable $files "$root\artifacts\SensorLake-portable.zip"

@@ -12,7 +12,11 @@ Expand-Archive .\artifacts\SensorLake-portable.zip "$env:LOCALAPPDATA\SensorLake
 & "$env:LOCALAPPDATA\SensorLake Local\sensorlake-desktop.exe"
 ```
 
-Use a fresh destination. Keep both executables together. This is an unsigned local build. Follow system security policy. If startup fails, check WebView2 and that extraction completed. A missing engine error names the expected path. Restore the matching executable from the archive. An explicit SENSORLAKE_BIN overrides the sibling for development. Clear an obsolete override and relaunch. The app does not search the current folder or PATH. A standalone Tauri build does not package the CLI.
+Use a fresh destination. Keep both executables together. This is an unsigned local build. Follow system security policy. If startup fails, check WebView2 and that extraction completed. A missing engine error names the expected path. Restore the matching executable from the archive. For development, SENSORLAKE_BIN must name an existing engine by absolute path, for example C:\Tools\SensorLake\sensorlake.exe. Empty, relative, drive-relative and root-relative overrides fail without falling back to the sibling. Clear an obsolete override and relaunch. The app does not search the current folder or PATH. A standalone Tauri build does not package the CLI.
+
+Packaging writes an exclusive temporary file beside the ZIP. Before publication it reopens the archive on the same handle, checks for exactly the four root files (both executables, LICENSE and this README.md) and compares SHA-256 digests of decompressed entries with the inputs. First publication uses a move. Replacing a previous build requires filesystem support for atomic replacement. Use a local Windows volume and keep the build inputs stable. If a build, read, validation or replacement fails, the previous ZIP may still be present. Close programs locking the inputs or ZIP and rerun the script. Only extract after a successful run. An interrupted process can leave a temporary file.
+
+Run `.\desktop\package.test.ps1` from the repository root for isolated lock, archive validation and replacement tests. The tests use disposable files in a path with spaces.
 
 ## Run offline
 

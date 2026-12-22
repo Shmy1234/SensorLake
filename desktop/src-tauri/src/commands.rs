@@ -31,13 +31,17 @@ pub struct DevicePollResponse {
     pub access_token: Option<String>,
 }
 
+fn engine_path(override_path: Option<PathBuf>, app: &Path) -> Result<PathBuf, String> {
+    match override_path {
+        Some(path) if path.is_absolute() => Ok(path),
+        Some(_) => Err("Set SENSORLAKE_BIN to an absolute path or clear it and relaunch.".into()),
+        None => Ok(app.with_file_name(format!("sensorlake{}", std::env::consts::EXE_SUFFIX))),
+    }
+}
+
 fn find_sensorlake_binary() -> Result<PathBuf, String> {
-    let binary = match std::env::var_os("SENSORLAKE_BIN") {
-        Some(path) => std::path::absolute(path).map_err(|err| err.to_string())?,
-        None => std::env::current_exe()
-            .map_err(|err| err.to_string())?
-            .with_file_name(format!("sensorlake{}", std::env::consts::EXE_SUFFIX)),
-    };
+    let app = std::env::current_exe().map_err(|err| err.to_string())?;
+    let binary = engine_path(std::env::var_os("SENSORLAKE_BIN").map(PathBuf::from), &app)?;
     if binary.is_file() {
         Ok(binary)
     } else {
@@ -311,6 +315,32 @@ mod tests {
     use super::*;
     use std::io::{BufRead, BufReader, Write};
     use std::net::TcpListener;
+
+    #[test]
+    fn engine_override_must_be_absolute() {
+        let app = std::env::current_exe().unwrap();
+        for value in [
+            "",
+            " ",
+            "sensorlake.exe",
+            "./engine",
+            "../engine",
+            r"C:engine",
+            r"\engine",
+        ] {
+            assert!(engine_path(Some(value.into()), &app).is_err(), "{value}");
+        }
+        #[cfg(windows)]
+        assert!(engine_path(Some("/engine".into()), &app).is_err());
+        let custom = app.with_file_name("custom engine.exe");
+        assert_eq!(engine_path(Some(custom.clone()), &app).unwrap(), custom);
+        assert_eq!(
+            engine_path(None, &app).unwrap(),
+            app.parent()
+                .unwrap()
+                .join(format!("sensorlake{}", std::env::consts::EXE_SUFFIX))
+        );
+    }
 
     #[test]
     fn device_redirects_are_rejected() {
