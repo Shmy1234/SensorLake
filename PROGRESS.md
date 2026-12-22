@@ -2,11 +2,15 @@
 
 ## 21 December 2026
 
+Issue #25 hardens the [Windows portable build](desktop/README.md). At 87c5d0a the packager creates an exclusive sibling file, checks the four root names and compares each decompressed SHA-256 with its input before moving or replacing the ZIP. A failed build can leave the previous version at the destination. Close locking programs and retry before extracting. The desktop accepts an absolute engine override or uses only the sibling when unset.
+
+Windows PowerShell 5.1 reproduced loss of the old ZIP on a locked source. The isolated regression suite passed first publication and replacement under paths with spaces. Source and destination locks, malformed, missing, duplicate, nested and altered entries all failed with the original ZIP hash intact. Three native tests and nine mocked panel tests passed. Run the separate packaging, panel and GUI checks described in the desktop README alongside the root gate. Keep unsigned builds and generated recordings local.
+
+## Previous work
+
 Issue #23 binds desktop device codes and sessions to the normalized website origin. Changing destinations, cancelling, signing out or requesting another code discards old authorization. Late responses cannot restore it. The local query remains available independently. See the [account workflow and limits](desktop/README.md#optional-website-account).
 
 Nine mocked panel tests cover retries, replacement, cancellation, origin changes and offline results. Two native tests cover destination validation and a loopback redirect with an encoded synthetic code. No live sign-in, hosted UI, upload or packaging run for this change. Local disconnect cannot revoke server state or recall an in-flight request.
-
-## Previous work
 
 Issue #21 adds a [portable Windows x64 Tauri demo](desktop/README.md). Extract the pair of executables together. The panel uses the sibling engine unless SENSORLAKE_BIN explicitly selects another. The [Tk wheel and CLI ZIP](USAGE.md) remain separate. Tk can reopen generated recordings with truth metadata. The website remains optional.
 
