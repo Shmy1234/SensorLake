@@ -102,8 +102,10 @@ function Test-BadHeaders {
                 }
             }
             $side = 'central'
-            $field = @('offset', 0, 42, 1)
-            Assert-BadHeader "$($names[$index]) local offset"
+            foreach ($field in @('local offset', 0, 42, 1), @('creator', 0, 4, 1),
+                @('disk', 0, 34, 1), @('directory attribute', 0, 38, 16)) {
+                Assert-BadHeader "$($names[$index]) $($field[0])"
+            }
         }
         $index = $names.Count - 1
         foreach ($delta in -1, 1) { Assert-BadHeader "Resized final payload by $delta" }

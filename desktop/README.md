@@ -4,7 +4,7 @@ This local build pairs the Tauri panel with the native query engine. The panel g
 
 ## Build and install
 
-Use PowerShell at the repository root on Windows x64 with the pinned Rust toolchain, MSVC C++ build tools, Windows SDK and WebView2 Runtime. The first build needs Cargo dependencies. Once cached, both locked builds can run with Cargo offline. No Node, Python, server or account is required to run the portable app.
+Use Windows PowerShell 5.1 at the repository root on Windows x64 with the pinned Rust toolchain, MSVC C++ build tools, Windows SDK and WebView2 Runtime. The first build needs Cargo dependencies. Once cached, both locked builds can run with Cargo offline. No Node, Python, server or account is required to run the portable app.
 
 ```powershell
 .\desktop\package.ps1
@@ -14,9 +14,20 @@ Expand-Archive .\artifacts\SensorLake-portable.zip "$env:LOCALAPPDATA\SensorLake
 
 Use a fresh destination. Keep both executables together. This is an unsigned local build. Follow system security policy. If startup fails, check WebView2 and that extraction completed. A missing engine error names the expected path. Restore the matching executable from the archive. For development, SENSORLAKE_BIN must name an existing engine by absolute path, for example C:\Tools\SensorLake\sensorlake.exe. Empty, relative, drive-relative and root-relative overrides fail without falling back to the sibling. Clear an obsolete override and relaunch. The app does not search the current folder or PATH. A standalone Tauri build does not package the CLI.
 
-Packaging writes an exclusive temporary file beside the ZIP. Before publication it reopens the archive on the same handle, checks for exactly the four root files (both executables, LICENSE and this README.md) and checks each CRC-32 in the local header and central directory against the decompressed bytes. The validator supports the single-volume, comment-free classic ZIP format produced here. It also compares each decompressed SHA-256 digest with the corresponding input. First publication uses a move. Replacing a previous build requires filesystem support for atomic replacement. Use a local Windows volume and keep the build inputs stable. If a build, read, validation or replacement fails, the previous ZIP may still be present. Close programs locking the inputs or ZIP and rerun the script. Only extract after a successful run. An interrupted process can leave a temporary file.
+Packaging writes an exclusive temporary file beside the ZIP. It checks the candidate on the same handle before moving it into place or atomically replacing a previous build. Use a local Windows volume that supports atomic replacement and keep inputs stable. If a build, read, validation or replacement fails, the previous ZIP may still be present. Close programs locking the inputs or ZIP and rerun the script. Only extract after a successful run. An interrupted process can leave a temporary file.
 
-Run `.\desktop\package.test.ps1` from the repository root for isolated lock, archive validation and replacement tests. The tests use disposable files in a path with spaces.
+### Portable ZIP checks
+
+The validator targets the Windows PowerShell 5.1 writer used by CI. It requires a single-volume classic ZIP with four contiguous Deflate entries and the central directory immediately after them. Both headers must contain the exact ASCII root name, ZIP 2.0 extraction version, zero flags, method 8 and matching timestamps, sizes and CRC-32. The only names are sensorlake.exe, sensorlake-desktop.exe, LICENSE and README.md. Encryption, descriptors, extra fields, comments and ZIP64 are unsupported.
+
+The packager checks the decompressed length and CRC-32, compares the length and SHA-256 with the input and verifies every compressed byte against a fresh Deflate encoding of that input. This catches padding and truncation even if both sizes and the directory offset change together. The extra compression pass buffers one compressed entry at a time. Different encoders can produce valid ZIPs that fail these checks.
+
+Run `.\desktop\package.test.ps1` in a fresh Windows PowerShell session. It mutates each entry before first publication and replacement, checks locks, preservation and cleanup in a path with spaces, then extracts a valid retry. After `.\desktop\package.ps1`, check the archive independently with Python and Windows tar. Check each exit code before proceeding.
+
+```powershell
+python -c "import sys, zipfile; sys.exit(zipfile.ZipFile('artifacts/SensorLake-portable.zip').testzip())"
+tar.exe -xOf .\artifacts\SensorLake-portable.zip > $null
+```
 
 ## Run offline
 
