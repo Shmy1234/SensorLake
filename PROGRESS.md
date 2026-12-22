@@ -2,6 +2,10 @@
 
 ## 21 December 2026
 
+Issue #27 closes a gap in the [portable ZIP checks](desktop/README.md). Windows PowerShell 5.1 accepted a changed central CRC when all decompressed SHA-256 digests matched. Python flagged sensorlake.exe and Windows tar exited 1. Before publication the packager now checks both header CRCs against the decompressed bytes of each entry.
+
+The isolated tests rejected central-only, local-only and matching wrong CRCs on first publication and replacement. No candidate remained, the previous archive hash was preserved and retry succeeded. Python and Windows tar read the original and rebuilt packages. All four entries matched their inputs. The extracted WebView2 panel recovered from a missing engine. CLI recovery preserved the recording and PyArrow matched all ten rows across the three outputs.
+
 Issue #25 hardens the [Windows portable build](desktop/README.md). At 87c5d0a the packager creates an exclusive sibling file, checks the four root names and compares each decompressed SHA-256 with its input before moving or replacing the ZIP. A failed build can leave the previous version at the destination. Close locking programs and retry before extracting. The desktop accepts an absolute engine override or uses only the sibling when unset.
 
 Windows PowerShell 5.1 reproduced loss of the old ZIP on a locked source. The isolated regression suite passed first publication and replacement under paths with spaces. Source and destination locks, malformed, missing, duplicate, nested and altered entries all failed with the original ZIP hash intact. Three native tests and nine mocked panel tests passed. Run the separate packaging, panel and GUI checks described in the desktop README alongside the root gate. Keep unsigned builds and generated recordings local.

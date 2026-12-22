@@ -4,6 +4,7 @@ $ErrorActionPreference = "Stop"
 function Assert-Preserved([string]$case) {
     $failed = $false
     try { Publish-Portable $files $zip } catch {
+        if ($case -like '* CRC' -and $_.Exception.Message -notlike '*CRC*') { throw }
         $failed = $true
         Write-Host "$case rejected: $_"
     }
