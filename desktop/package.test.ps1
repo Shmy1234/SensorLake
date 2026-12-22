@@ -8,9 +8,43 @@ function Assert-Preserved([string]$case) {
         Write-Host "$case rejected: $_"
     }
     if (!$failed) { throw "$case accepted" }
-    if ((Get-FileHash -LiteralPath $zip).Hash -ne $before) { throw "$case changed ZIP" }
-    if (!(Test-Path -LiteralPath $sentinel) -or @(Get-ChildItem -LiteralPath $dir -Force).Count -ne 6) {
+    $count = 5
+    if ($before) {
+        $count++
+        if ((Get-FileHash -LiteralPath $zip).Hash -ne $before) { throw "$case changed ZIP" }
+    } elseif (Test-Path -LiteralPath $zip) { throw "$case published ZIP" }
+    if (!(Test-Path -LiteralPath $sentinel) -or @(Get-ChildItem -LiteralPath $dir -Force).Count -ne $count) {
         throw "$case left unexpected files or removed the sentinel"
+    }
+}
+
+function Write-BadCrc($stream, $sources, $case) {
+    & $writer $stream $sources
+    $reader = [IO.BinaryReader]::new($stream, [Text.Encoding]::UTF8, $true)
+    try {
+        $stream.Position = $stream.Length - 6
+        $central = $reader.ReadUInt32()
+        $stream.Position = $central + 42
+        $local = $reader.ReadUInt32()
+        $offsets = switch ($case) {
+            'central' { $central + 16 }
+            'local' { $local + 14 }
+            'both' { $central + 16; $local + 14 }
+        }
+        foreach ($offset in $offsets) {
+            $stream.Position = $offset
+            $byte = $reader.ReadByte()
+            $stream.Position = $offset
+            $stream.WriteByte($byte -bxor 1)
+        }
+    } finally { $reader.Dispose() }
+}
+
+function Test-BadCrc {
+    $writer = ${function:Write-PortableArchive}
+    & {
+        function Write-PortableArchive($stream, $sources) { Write-BadCrc $stream $sources $field }
+        foreach ($field in 'central', 'local', 'both') { Assert-Preserved "$field CRC" }
     }
 }
 
@@ -42,8 +76,11 @@ try {
         [IO.File]::WriteAllBytes("$dir\$name", @(1))
         "$dir\$name"
     }
+    $before = $null
+    Test-BadCrc
     Publish-Portable $files $zip
     $before = (Get-FileHash -LiteralPath $zip).Hash
+    Test-BadCrc
     foreach ($path in @($files[0], $zip)) {
         $share = if ($path -eq $zip) { 'Read' } else { 'None' }
         $lock = [IO.File]::Open($path, 'Open', 'Read', $share)
