@@ -10,13 +10,52 @@ Camera frames, IMU samples and point clouds arrive at different rates and on clo
 
 This repository contains a working Rust query engine, its CLI, a Windows Tauri demo panel and a Python Tk recording inspector. The bundled demo recordings are **generated**, with seeded clock skew and dropouts. No robot hardware, cloud account or dataset download is needed.
 
-## In short
+## Which reader wins?
 
-*Robot sensor data retrieval.* I built SensorLake, a data storage and query tool for robot sensor recordings. I implemented timestamp indexing so the system can retrieve a small time window without decompressing an entire recording. Across ten test queries on generated data, every result matched a full scan. For one half-second query, retrieval was nearly forty-eight times faster than scanning the whole recording.
+On [generated data](site/data/runs/benchmarks.json), SensorLake's best window was **47.9x faster than a full scan**. On [real SCITOS G5 ultrasound readings](docs/robot.md), the official indexed MCAP reader led at 0.5 and 60 seconds in the original study. A full scan won at 600 seconds. See the [aligned comparison](docs/dense.md) for the follow-up and [prior art](docs/desktop.md) for MCAP, DataFusion and LeRobot.
 
-**Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
+## First offline query
 
-## Headline Performance & Verification Metrics
+Use Git Bash at the checkout root with the [pinned Rust toolchain](rust-toolchain.toml), native build tools and Cargo's default target directory. On a connected machine, run `cargo fetch --locked` once if the dependencies are uncached. The block prints a fresh directory and leaves your shell in the checkout. No Python, account or dataset download is needed.
+
+```bash
+(
+set -eu
+cargo build --release --locked --offline -j1 -p sensorlake-cli
+cli="$PWD/target/release/sensorlake"
+mkdir -p artifacts
+cd "$(mktemp -d artifacts/query.XXXXXXXX)"
+pwd
+"$cli" generate --seed 7 --duration-s 60 --out demo.mcap --truth truth.json
+sha256sum demo.mcap > original.sha256
+"$cli" index demo.mcap
+cat > query.json <<'JSON'
+{"start_ns":1700000042200000000,"period_ns":50000000,"count":10,
+ "topics":[
+  {"topic":"/camera","method":"nearest","tolerance_ns":40000000,"offset_ns":-8732008},
+  {"topic":"/imu","method":"nearest","tolerance_ns":40000000,"offset_ns":-38037771},
+  {"topic":"/lidar","method":"nearest","tolerance_ns":40000000,"offset_ns":18858742}]}
+JSON
+printf '{}\n' > invalid.json
+if "$cli" query demo.mcap --spec invalid.json --out bad.arrow --report bad.json
+then exit 1
+else test "$?" -eq 2
+fi
+"$cli" query demo.mcap --spec query.json --out window.arrow --report report.json --include-chunks
+sha256sum -c original.sha256
+cat report.json
+)
+```
+
+Expect one error and exit 2 for the empty object. The block checks that status and retries with the complete spec. `demo.mcap: OK` confirms the recording still matches its original SHA-256. Keep `demo.mcap.slidx` beside the recording. For a missing or stale index (exit 3), verify the recording and rerun the index step.
+
+The offsets negate this seed's clock skews in `truth.json`. Starting at 42.2 s, each row selects the nearest sample within 40 ms after correction. In `window.arrow`, ten `t_ns` values span 42.20 through 42.65 s at 50 ms intervals. All camera cells are null during the dropout. IMU fills every row and lidar misses zero-based rows 1, 3, 5, 7 and 9. A gap keeps its row.
+
+`report.json` lists those gaps, zero reuse and decoded chunk `[42]`. The engine decoded 15 messages and decompressed 209,251 bytes. It read 195,516 recording bytes and 91,697 index bytes.
+
+**Earlier walkthrough** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
+
+## Measured results
 
 In the original study on [real SCITOS G5 ultrasound readings](docs/robot.md) with a reconstructed 9 Hz clock, all 270 timed Arrow outputs matched. At 0.5 s the official indexed MCAP reader took **1.022 ms**, SensorLake **1.045 ms** and the full scan **12.689 ms** at the median. The official reader also led at 60 s. At 600 s the full scan won at **26.698 ms** versus 28.242 ms for MCAP and 39.095 ms for SensorLake. Building the sidecar cost another 12.035 ms once. [Raw results](docs/data/robot.json)
 
@@ -106,7 +145,7 @@ Without `DATABASE_URL` the site uses an embedded PGlite database. The dev server
 
 ## Desktop inspector
 
-**Windows offline demo.** Build the [portable Tauri package](desktop/README.md) with `.\desktop\package.ps1`, extract the ZIP to a fresh directory and launch `sensorlake-desktop.exe` beside `sensorlake.exe`. Use Run local query. Each run generates a simulated recording and returns the Arrow and report paths. WebView2 is required. Leave Load UI, sign-in and Push unused for local work.
+**Windows offline demo.** Build the [portable Tauri package](desktop/README.md) with `.\desktop\package.ps1`, extract the ZIP to a fresh directory and launch `sensorlake-desktop.exe` beside `sensorlake.exe`. Use Run local query. Each run generates a simulated recording and returns the Arrow and report paths. WebView2 is required. Leave Load UI, sign-in and Push unused for local work. With `SENSORLAKE_BIN` unset, Tauri uses only its sibling. An override must be an absolute path to an existing engine. Clear an invalid override before restarting.
 
 **Tk inspector and standalone CLI.** To open a generated recording and its truth file or seek repeatedly, use the [Python wheel](USAGE.md). Its launcher also uses the name `sensorlake-desktop`. Use the virtual environment path to select Tk. Build on each target OS with the pinned Rust toolchain and CPython 3.11 with Tk. Run `python scripts/package.py --smoke` from the repository root (on headless Linux use `xvfb-run -a python scripts/package.py --smoke`). This builds with one Cargo job, writes a CLI ZIP and platform wheel under `artifacts/release/`, then installs into a temporary environment and opens and closes the native inspector. The wheel installs both commands and requires PyArrow. The ZIP runs independently.
 
@@ -118,15 +157,7 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e .
 .venv/Scripts/sensorlake-desktop
 ```
 
-Generate demo creates a **simulated** seeded recording, indexes it and opens it. Open recording takes an indexed `.mcap` plus its truth JSON. Each seek runs one CLI query for a 0.5 s window at 20 Hz across `/camera`, `/imu` and `/lidar` and shows per-row residuals in ms after known skew correction, `missing` rows, recording and index bytes read, and decoded chunk indices. Set `SENSORLAKE_BIN` to use a specific binary. From Python, `sensorlake.query(path, spec)` returns a pyarrow table and the I/O report.
-
-Custom queries run directly through the CLI:
-
-```sh
-cargo run --release --locked -p sensorlake-cli -- query artifacts/demo/seed7.mcap --spec query.json --out artifacts/demo/custom.arrow --report artifacts/demo/custom-report.json
-```
-
-Add `--include-chunks` to list the decoded chunk indices in the report. The desktop inspector shows that trace for every seek.
+Generate demo creates a **simulated** seeded recording, indexes it and opens it. Open recording takes an indexed `.mcap` plus its truth JSON. Each seek runs one CLI query for a 0.5 s window at 20 Hz across `/camera`, `/imu` and `/lidar` and shows per-row residuals in ms after known skew correction, `missing` rows, recording and index bytes read, and decoded chunk indices. Tk checks a nonempty `SENSORLAKE_BIN` first, then its bundled CLI, local release and debug builds, and finally PATH. From Python, `sensorlake.query(path, spec)` returns a pyarrow table and the I/O report.
 
 ## Verification & Reproducibility
 
@@ -143,4 +174,4 @@ Build the CLI before running desktop tests. On headless Linux use `xvfb-run -a .
 
 ## Scope & Limitations
 
-A full Python SDK, public licensed recording and notebook are not implemented. Inputs support the encodings above; ROS 2 CDR, video codecs, clock-drift estimation, object storage and streaming are outside this demo. Offsets must be supplied; SensorLake does not infer them. Mixed-topic chunks are decompressed whole, and full-recording queries may be slower than a scan. The shipped benchmark covers one generated seed on one machine, not the multi-seed protocol in the spec. Peak memory and cold-cache performance are unmeasured.
+A full Python SDK, public licensed recording and notebook are not implemented. Inputs support the encodings above; ROS 2 CDR, video codecs, clock-drift estimation, object storage and streaming are outside this demo. Offsets must be supplied; SensorLake does not infer them. Mixed-topic chunks are decompressed whole, and full-recording queries may be slower than a scan. The generated benchmark covers one seed on one machine, not the multi-seed protocol in the spec. Peak memory and cold-cache performance are unmeasured.

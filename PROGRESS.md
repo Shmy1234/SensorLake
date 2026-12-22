@@ -2,6 +2,12 @@
 
 ## 21 December 2026
 
+Issue #29 adds a [first offline query](README.md#first-offline-query). At 25e09d3 the old example failed in an empty directory with exit 2 for missing query.json. Supplying the spec exposed exit 3 for the absent sidecar. Neither the recording, spec nor index was tracked.
+
+With seed 7 and 60 s of generated data, the empty object failed with exit 2. The complete spec returned ten rows from chunk 42. PyArrow confirmed a 50 ms grid from 42.20 through 42.65 s and camera, IMU and lidar null counts of 10, 0 and 5. Lidar missed odd rows counting from zero. The report showed no reuse, 15 decoded messages, 209,251 decompressed bytes and reads of 195,516 recording bytes and 91,697 index bytes. The README checks the recording SHA-256 across indexing, failure and retry.
+
+The [original SCITOS comparison](docs/robot.md) and [dense follow-up](docs/dense.md) remain separate from generated timings. No benchmark, desktop package or hosted service was rerun for this documentation change.
+
 Issue #28 tightens [portable ZIP validation](desktop/README.md#portable-zip-checks). At 2abcd70 a one-bit change to the local filename, compression method, uncompressed size or central encryption flag replaced a good ZIP. Python rejected the name and encryption changes. Windows tar rejected the method and size changes.
 
 Windows PowerShell 5.1 now checks both headers against the four input names, file sizes and actual entry boundaries. It verifies the decompressed length, CRC-32 and SHA-256 and compares the compressed bytes with fresh Deflate output. This costs an extra compression pass and buffers one compressed entry. The checks target this writer's classic ZIP format.
