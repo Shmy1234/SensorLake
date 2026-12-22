@@ -28,6 +28,16 @@ Get-Content replay.json
 
 Check $LASTEXITCODE before reading results. Exit 2 means fix the request. For exit 3 confirm the intended recording and matching timing metadata, then run `& $cli index recording.mcap` and repeat the query. This replaces the sidecar, leaving the recording untouched. Exit 4 indicates an unusable recording. Keep the original and investigate corruption. Failed queries may leave older files at reused output paths.
 
+## Optional website account
+
+Enter a trusted HTTPS origin, such as `https://example.test`, without a path, credentials, query or fragment. HTTP is available for local development on localhost, 127.0.0.1 and [::1]. Use the final destination directly. Account requests reject redirects. **Load UI** opens the selected website separately from the desktop session.
+
+Choose **Get device code** and enter the displayed code in Settings on the named site. Use **Check approval** again if pending or if the check fails. An expired or missing code requires a fresh request. **Cancel**, **Sign out**, starting a replacement request or editing the address to a different or invalid origin clears desktop authorization immediately. Returning to the old address requires fresh approval. Case, surrounding spaces, default ports and trailing slashes normalize to the same origin. An intermediate invalid edit also disconnects.
+
+A successful local run and approval enable **Push to Library**. This explicit action sends run metadata including the local path, inspection and query report. If the result is uncertain, check the Library before retrying. A rejected session requires sign-in again. Disconnecting discards local state and ignores late replies. It cannot retract a request already sent, revoke server credentials or clear website cookies. The panel keeps credentials in memory and trusts its bundled script.
+
+Run `node --test desktop/panel.test.mjs` for mocked panel transitions and `cargo test --release --locked --features custom-protocol --manifest-path desktop/src-tauri/Cargo.toml` for native destination checks and a loopback redirect fixture. These checks use synthetic values without a hosted account or upload.
+
 ## Reproduce the Windows smoke
 
 Run `node --test desktop/panel.test.mjs` for the separate callback test of input handling and retry state. CI runs that test and builds the Windows archive. The following GUI check runs locally.

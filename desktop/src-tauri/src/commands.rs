@@ -198,58 +198,92 @@ fn query(binary: &Path, work_dir: &Path, start_ms: u64) -> Result<LocalRunOutput
     })
 }
 
+fn endpoint(site: &str, bound: &str, action: &str) -> Result<reqwest::Url, String> {
+    let invalid = "Enter a valid website origin.";
+    let mut url = reqwest::Url::parse(site.trim()).map_err(|_| invalid)?;
+    let local = matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
+    if !(url.scheme() == "https" || (url.scheme() == "http" && local))
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.path() != "/"
+        || url.query().is_some()
+        || url.fragment().is_some()
+        || url.origin().ascii_serialization() != bound
+    {
+        return Err(invalid.into());
+    }
+    url.set_path(&format!("/api/device/{action}"));
+    Ok(url)
+}
+
+fn account_client() -> Result<reqwest::Client, String> {
+    let builder = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(std::time::Duration::from_secs(20));
+    #[cfg(test)]
+    let builder = builder
+        .no_proxy()
+        .timeout(std::time::Duration::from_secs(2));
+    builder
+        .build()
+        .map_err(|_| "Cannot create website client.".into())
+}
+
+fn account_error(err: reqwest::Error) -> String {
+    err.without_url().to_string()
+}
+
 #[tauri::command]
 pub async fn request_device_code(site_url: String) -> Result<DeviceCodeResponse, String> {
-    let url = format!("{}/api/device/code", site_url.trim_end_matches('/'));
-    let client = reqwest::Client::new();
-    let res = client
+    let url = endpoint(&site_url, &site_url, "code")?;
+    let res = account_client()?
         .post(url)
         .send()
         .await
-        .map_err(|err| err.to_string())?;
+        .map_err(account_error)?;
     if !res.status().is_success() {
         return Err(format!("device code request failed with {}", res.status()));
     }
-    res.json::<DeviceCodeResponse>()
-        .await
-        .map_err(|err| err.to_string())
+    res.json().await.map_err(account_error)
 }
 
 #[tauri::command]
 pub async fn poll_device_code(
     site_url: String,
+    bound_origin: String,
     device_code: String,
 ) -> Result<DevicePollResponse, String> {
-    let url = format!(
-        "{}/api/device/code?deviceCode={}",
-        site_url.trim_end_matches('/'),
-        device_code
-    );
-    let client = reqwest::Client::new();
-    let res = client
+    let mut url = endpoint(&site_url, &bound_origin, "code")?;
+    url.query_pairs_mut()
+        .append_pair("deviceCode", &device_code);
+    let res = account_client()?
         .get(url)
         .send()
         .await
-        .map_err(|err| err.to_string())?;
+        .map_err(account_error)?;
+    if matches!(res.status().as_u16(), 404 | 410) {
+        return Ok(DevicePollResponse {
+            status: "expired".into(),
+            access_token: None,
+        });
+    }
     if !res.status().is_success() {
         return Err(format!("device poll failed with {}", res.status()));
     }
-    res.json::<DevicePollResponse>()
-        .await
-        .map_err(|err| err.to_string())
+    res.json().await.map_err(account_error)
 }
 
 #[tauri::command]
 pub async fn push_to_library(
     site_url: String,
+    bound_origin: String,
     access_token: String,
     name: String,
     run_id: String,
     metadata: Value,
 ) -> Result<Value, String> {
-    let url = format!("{}/api/device/push", site_url.trim_end_matches('/'));
-    let client = reqwest::Client::new();
-    let res = client
+    let url = endpoint(&site_url, &bound_origin, "push")?;
+    let res = account_client()?
         .post(url)
         .bearer_auth(access_token)
         .json(&serde_json::json!({
@@ -262,9 +296,66 @@ pub async fn push_to_library(
         }))
         .send()
         .await
-        .map_err(|err| err.to_string())?;
+        .map_err(account_error)?;
+    if matches!(res.status().as_u16(), 401 | 403) {
+        return Err("session-ended".into());
+    }
     if !res.status().is_success() {
         return Err(format!("push to library failed with {}", res.status()));
     }
-    res.json::<Value>().await.map_err(|err| err.to_string())
+    res.json().await.map_err(account_error)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+
+    #[test]
+    fn device_redirects_are_rejected() {
+        let source = TcpListener::bind("127.0.0.1:0").unwrap();
+        let other = TcpListener::bind("127.0.0.1:0").unwrap();
+        let origin = format!("http://{}", source.local_addr().unwrap());
+        let target = other.local_addr().unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut socket, _) = source.accept().unwrap();
+            let mut request = String::new();
+            BufReader::new(&socket).read_line(&mut request).unwrap();
+            write!(socket, "HTTP/1.1 307 Temporary Redirect\r\nLocation: http://{target}/\r\nContent-Length: 0\r\n\r\n").unwrap();
+            request
+        });
+        let result = tauri::async_runtime::block_on(poll_device_code(
+            origin.clone(),
+            origin,
+            "fixture&code".into(),
+        ));
+        assert!(result.unwrap_err().contains("307"));
+        assert!(server
+            .join()
+            .unwrap()
+            .starts_with("GET /api/device/code?deviceCode=fixture%26code "));
+        other.set_nonblocking(true).unwrap();
+        assert_eq!(
+            other.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+    }
+
+    #[test]
+    fn check_destination_before_using_credentials() {
+        let site = "https://one.test";
+        assert!(endpoint(" HTTPS://ONE.TEST:443/ ", site, "code").is_ok());
+        for value in ["https://two.test", "https://one.test:444"] {
+            assert!(endpoint(value, site, "push").is_err());
+        }
+        for value in [
+            "https://user@one.test",
+            "https://one.test/path",
+            "https://one.test?q",
+            "http://one.test",
+        ] {
+            assert!(endpoint(value, value, "code").is_err());
+        }
+    }
 }
