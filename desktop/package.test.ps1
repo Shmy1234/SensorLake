@@ -19,33 +19,94 @@ function Assert-Preserved([string]$case) {
     }
 }
 
-function Write-BadCrc($stream, $sources, $case) {
+function Resize-LastPayload($reader, $central, $local, $delta) {
+    $stream = $reader.BaseStream
+    $stream.Position = $central + 20
+    $size = $reader.ReadUInt32() + $delta
+    $stream.Position = $stream.Length - 6
+    $directory = $reader.ReadUInt32()
+    $stream.Position = $directory
+    $tail = $reader.ReadBytes($stream.Length - $directory)
+    $stream.Position = $directory + $delta
+    $stream.Write($tail, 0, $tail.Length)
+    $stream.SetLength($stream.Position)
+    $writer = [IO.BinaryWriter]::new($stream, [Text.Encoding]::UTF8, $true)
+    try {
+        $stream.Position = $stream.Length - 6
+        $writer.Write([uint32]($directory + $delta))
+        $stream.Position = $central + $delta + 20
+        $writer.Write([uint32]$size)
+        $stream.Position = $local + 18
+        $writer.Write([uint32]$size)
+    } finally { $writer.Dispose() }
+}
+
+function Set-BadField($reader, $central, $local) {
+    $stream = $reader.BaseStream
+    $offsets = @()
+    if ($side -ne 'central') { $offsets += $local + $field[1] }
+    if ($side -ne 'local') { $offsets += $central + $field[2] }
+    foreach ($offset in $offsets) {
+        $stream.Position = $offset
+        $byte = $reader.ReadByte()
+        $stream.Position = $offset
+        $stream.WriteByte($byte -bxor $field[3])
+    }
+}
+
+function Write-BadHeader($stream, $sources) {
     & $writer $stream $sources
     $reader = [IO.BinaryReader]::new($stream, [Text.Encoding]::UTF8, $true)
     try {
         $stream.Position = $stream.Length - 6
         $central = $reader.ReadUInt32()
+        for ($i = 0; $i -lt $index; $i++) {
+            $stream.Position = $central + 28
+            $central += 46 + $reader.ReadUInt16() + $reader.ReadUInt16() + $reader.ReadUInt16()
+        }
         $stream.Position = $central + 42
         $local = $reader.ReadUInt32()
-        $offsets = switch ($case) {
-            'central' { $central + 16 }
-            'local' { $local + 14 }
-            'both' { $central + 16; $local + 14 }
-        }
-        foreach ($offset in $offsets) {
-            $stream.Position = $offset
-            $byte = $reader.ReadByte()
-            $stream.Position = $offset
-            $stream.WriteByte($byte -bxor 1)
-        }
+        if ($delta) { Resize-LastPayload $reader $central $local $delta }
+        else { Set-BadField $reader $central $local }
+        $fixture.changed = $true
     } finally { $reader.Dispose() }
 }
 
-function Test-BadCrc {
+function Assert-BadHeader($case) {
+    $fixture = @{ changed = $false }
+    Assert-Preserved $case
+    if (!$fixture.changed) { throw "Header mutation failed" }
+}
+
+function Test-BadHeaders {
     $writer = ${function:Write-PortableArchive}
+    $fields = @(
+        ,@('CRC', 14, 16, 1)
+        ,@('filename', 30, 46, 1)
+        ,@('method', 8, 10, 1)
+        ,@('encryption', 6, 8, 1)
+        ,@('descriptor', 6, 8, 8)
+        ,@('uncompressed size', 22, 24, 1)
+        ,@('compressed size', 18, 20, 1)
+        ,@('name length', 26, 28, 1)
+        ,@('extra length', 28, 30, 1)
+        ,@('version', 4, 6, 1)
+    )
+    $delta = 0
     & {
-        function Write-PortableArchive($stream, $sources) { Write-BadCrc $stream $sources $field }
-        foreach ($field in 'central', 'local', 'both') { Assert-Preserved "$field CRC" }
+        function Write-PortableArchive($stream, $sources) { Write-BadHeader $stream $sources }
+        for ($index = 0; $index -lt $names.Count; $index++) {
+            foreach ($field in $fields) {
+                foreach ($side in 'central', 'local', 'both') {
+                    Assert-BadHeader "$($names[$index]) $side $($field[0])"
+                }
+            }
+            $side = 'central'
+            $field = @('offset', 0, 42, 1)
+            Assert-BadHeader "$($names[$index]) local offset"
+        }
+        $index = $names.Count - 1
+        foreach ($delta in -1, 1) { Assert-BadHeader "Resized final payload by $delta" }
     }
 }
 
@@ -59,6 +120,7 @@ function Test-BadArchive([string]$case, [string[]]$names) {
                 try {
                     $value = if ($case -eq 'corrupt' -and $name -eq 'LICENSE') { 2 } else { 1 }
                     $entry.WriteByte($value)
+                    $entry.Write([byte[]](2..8), 0, 7)
                 } finally { $entry.Dispose() }
             }
         } finally { $archive.Dispose() }
@@ -74,14 +136,14 @@ try {
     [IO.File]::WriteAllText($sentinel, 'keep')
     $names = @('sensorlake.exe', 'sensorlake-desktop.exe', 'LICENSE', 'README.md')
     $files = foreach ($name in $names) {
-        [IO.File]::WriteAllBytes("$dir\$name", @(1))
+        [IO.File]::WriteAllBytes("$dir\$name", [byte[]](1..8))
         "$dir\$name"
     }
     $before = $null
-    Test-BadCrc
+    Test-BadHeaders
     Publish-Portable $files $zip
     $before = (Get-FileHash -LiteralPath $zip).Hash
-    Test-BadCrc
+    Test-BadHeaders
     foreach ($path in @($files[0], $zip)) {
         $share = if ($path -eq $zip) { 'Read' } else { 'None' }
         $lock = [IO.File]::Open($path, 'Open', 'Read', $share)
