@@ -132,8 +132,9 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="secondary" id="deviceCodeBtn" type="button">Get device code</button>
             <button class="secondary" id="pollCodeBtn" type="button" disabled>Check approval</button>
+            <button class="secondary" id="cancelBtn" type="button" disabled>Cancel</button>
           </div>
-          <p id="deviceStatus" class="status"></p>
+          <p aria-live="polite" id="deviceStatus" class="status"></p>
           <button id="pushBtn" type="button" disabled style="margin-top:8px;width:100%;">
             Push to Library
           </button>
@@ -152,12 +153,68 @@
       const pushBtn = document.getElementById("pushBtn");
 
       let lastRun = null;
-      let pendingDeviceCode = null;
-      let accessToken = null;
+      const cancelBtn = document.getElementById("cancelBtn");
+      let account = {};
+      let loadedOrigin = null;
+
+      function website() {
+        try {
+          const value = siteUrlEl.value.trim();
+          if (!/^https?:\/\/[^/?#@\\\s]+\/*$/i.test(value)) return null;
+          const url = new URL(value);
+          const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+          return url.protocol === "https:" || local ? url.origin : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function renderAccount() {
+        cancelBtn.disabled = !account.origin;
+        cancelBtn.textContent = account.accessToken ? "Sign out" : "Cancel";
+        pollCodeBtn.disabled = !account.deviceCode || !!account.busy;
+        pushBtn.disabled = !account.accessToken || !lastRun || !!account.busy;
+      }
+
+      function transition(next, message) {
+        account = next;
+        deviceStatus.textContent = message;
+        renderAccount();
+        return next;
+      }
+
+      function destination() {
+        const origin = website();
+        if (loadedOrigin && loadedOrigin !== origin) {
+          webFrame.src = "about:blank";
+          loadedOrigin = null;
+        }
+        if (!origin) {
+          transition({}, "Use an HTTPS website origin or local development server.");
+        } else if (account.origin && origin !== account.origin) {
+          transition({}, "Website changed. Sign in again.");
+        }
+        return origin;
+      }
+
+      function current(attempt) {
+        return attempt === account && destination() === attempt.origin;
+      }
+
+      siteUrlEl.addEventListener("input", () => {
+        if (!account.origin) deviceStatus.textContent = "";
+        destination();
+      });
+      siteUrlEl.addEventListener("change", destination);
+      cancelBtn.addEventListener("click", () => transition({}, "Disconnected locally."));
+      renderAccount();
 
       document.getElementById("loadSiteBtn").addEventListener("click", () => {
+        const origin = destination();
+        if (!origin) return;
         webFrame.removeAttribute("srcdoc");
-        webFrame.src = siteUrlEl.value;
+        loadedOrigin = origin;
+        webFrame.src = origin;
       });
 
       const runButton = document.getElementById("runLocalBtn");
@@ -190,7 +247,8 @@
           engineStatus.textContent = "Local run complete.";
           const { recording_path, arrow_path, report_path, query_report } = lastRun;
           engineOut.textContent = JSON.stringify({ recording_path, arrow_path, report_path, query_report }, null, 2);
-          pushBtn.disabled = !accessToken;
+          destination();
+          renderAccount();
         } catch (err) {
           engineStatus.textContent = String(err);
         } finally {
@@ -200,48 +258,54 @@
       });
 
       document.getElementById("deviceCodeBtn").addEventListener("click", async () => {
-        if (!invoke) {
-          deviceStatus.textContent = "Run inside Tauri to request a device code.";
-          return;
-        }
+        const origin = destination();
+        if (!origin) return;
+        if (!invoke) return transition({}, "Run inside Tauri to request a device code.");
+        const attempt = transition({ origin }, "Requesting a device code...");
         try {
-          const res = await invoke("request_device_code", { siteUrl: siteUrlEl.value });
-          pendingDeviceCode = res.deviceCode;
-          pollCodeBtn.disabled = false;
-          deviceStatus.textContent = `Enter code ${res.userCode} in Settings on the website.`;
-        } catch (err) {
-          deviceStatus.textContent = String(err);
+          const { deviceCode, userCode } = await invoke("request_device_code", { siteUrl: origin });
+          if (!current(attempt)) return;
+          if (!deviceCode?.trim() || !userCode?.trim()) throw new Error();
+          const prompt = `Enter code ${userCode} in Settings at ${origin}.`;
+          transition({ origin, deviceCode, prompt }, prompt);
+        } catch {
+          if (current(attempt)) transition({}, "Could not get a device code. Try again.");
         }
       });
 
       pollCodeBtn.addEventListener("click", async () => {
-        if (!invoke || !pendingDeviceCode) return;
+        const siteUrl = destination();
+        const pending = account;
+        if (!pending.deviceCode || pending.busy) return;
+        const attempt = transition({ ...pending, busy: true }, "Checking approval...");
         try {
           const res = await invoke("poll_device_code", {
-            siteUrl: siteUrlEl.value,
-            deviceCode: pendingDeviceCode,
+            siteUrl, boundOrigin: pending.origin, deviceCode: pending.deviceCode,
           });
-          if (res.status === "approved" && res.accessToken) {
-            accessToken = res.accessToken;
-            deviceStatus.textContent = "Linked! Ready for Push to Library.";
-            pushBtn.disabled = !lastRun;
+          if (!current(attempt)) return;
+          if (res.status === "approved" && res.accessToken?.trim()) {
+            transition({ origin: pending.origin, accessToken: res.accessToken }, `Linked to ${siteUrl}.`);
+          } else if (res.status === "pending") {
+            transition(pending, `Pending. ${pending.prompt}`);
           } else {
-            deviceStatus.textContent = `Status: ${res.status}`;
+            transition({}, "Approval unavailable. Get a new device code.");
           }
-        } catch (err) {
-          deviceStatus.textContent = String(err);
+        } catch {
+          if (current(attempt)) transition(pending, `Check failed. Try again. ${pending.prompt}`);
         }
       });
 
       pushBtn.addEventListener("click", async () => {
-        if (!invoke || !accessToken || !lastRun) return;
+        const siteUrl = destination();
+        const session = account;
+        if (!session.accessToken || !lastRun || session.busy) return;
+        const attempt = transition({ ...session, busy: true }, `Pushing to ${siteUrl}...`);
         try {
           const seed = Number(document.getElementById("seedInput").value);
           const durationS = Number(document.getElementById("durationInput").value);
           const runId = `desktop-seed-${seed}-${durationS}s-${Date.now()}`;
           await invoke("push_to_library", {
-            siteUrl: siteUrlEl.value,
-            accessToken,
+            siteUrl, boundOrigin: session.origin, accessToken: session.accessToken,
             name: `Desktop seed ${seed} (${durationS} s)`,
             runId,
             metadata: {
@@ -252,9 +316,11 @@
               query_report: lastRun.query_report,
             },
           });
-          deviceStatus.textContent = "Pushed to Library.";
+          if (current(attempt)) transition(session, `Pushed to Library at ${siteUrl}.`);
         } catch (err) {
-          deviceStatus.textContent = String(err);
+          if (!current(attempt)) return;
+          if (err === "session-ended") transition({}, "Session ended. Sign in again.");
+          else transition(session, "Push failed. Check the Library before retrying.");
         }
       });
     </script>

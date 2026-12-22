@@ -2,6 +2,12 @@
 
 ## 21 December 2026
 
+Issue #23 binds desktop device codes and sessions to the normalized website origin. Changing destinations, cancelling, signing out or requesting another code discards old authorization. Late responses cannot restore it. The local query remains available independently. See the [account workflow and limits](desktop/README.md#optional-website-account).
+
+Nine mocked panel tests cover retries, replacement, cancellation, origin changes and offline results. Two native tests cover destination validation and a loopback redirect with an encoded synthetic code. No live sign-in, hosted UI, upload or packaging run for this change. Local disconnect cannot revoke server state or recall an in-flight request.
+
+## Previous work
+
 Issue #21 adds a [portable Windows x64 Tauri demo](desktop/README.md). Extract the pair of executables together. The panel uses the sibling engine unless SENSORLAKE_BIN explicitly selects another. The [Tk wheel and CLI ZIP](USAGE.md) remain separate. Tk can reopen generated recordings with truth metadata. The website remains optional.
 
 On Windows, the packaged WebView2 panel ran from a fresh directory with spaces outside the checkout with only Windows directories on PATH. Windows UI Automation invoked Run local query, verified the missing-engine message and cleared output, restored the sibling and retried. The CLI rejected a mismatched sidecar with exit 3, rebuilt it explicitly, rejected a malformed spec with exit 2 and succeeded on retry. The recording SHA-256 was unchanged. PyArrow compared both panel outputs with the rebuilt query. All three contained the same ten rows starting at 2 s, chunk 2, 295,675 recording bytes and 45,497 index bytes read. The callback test covers invalid numeric inputs separately.
